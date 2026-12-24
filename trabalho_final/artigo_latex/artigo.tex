@@ -1,0 +1,66 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{colortbl}
+% Divisória fina e clara entre linhas de tabela longa.
+\newcommand{\linhafina}{\arrayrulecolor{black!25}\specialrule{0.3pt}{1pt}{1pt}\arrayrulecolor{black}}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{url}
+
+\graphicspath{{figuras/}}
+
+% Pseudocódigo em português, no formato da aula 5 da disciplina.
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrepeat{\textbf{Repita}}
+\algrenewcommand\algorithmicuntil{\textbf{até}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+% Linhas que o ambiente com fila acrescenta ao pseudocódigo da aula.
+\newcommand{\novo}{\hfill$\triangleleft$}
+
+\begin{document}
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+
+\title{Aprendizado por Reforço e Regras Simples na Retenção de Mensagens para Revisão Humana em Chat ao Vivo}
+
+\author{\IEEEauthorblockN{Israel Matias do Amaral}
+\IEEEauthorblockA{Programa de Pós-Graduação em Ciência da Computação\\
+Universidade Federal de Ouro Preto\\
+Ouro Preto, Brasil}}
+% E-mail de contato: a definir pelo autor.
+
+\maketitle
+
+\input{secoes/resumo}
+\input{secoes/introducao}
+\input{secoes/fundamentacao}
+\input{secoes/metodologia}
+\input{secoes/resultados}
+\input{secoes/discussao}
+\input{secoes/conclusao}
+
+\section*{Agradecimentos}
+O autor usou o Claude, da Anthropic, por meio do Claude Code, em cinco frentes: o código do
+experimento e da análise, a proposta e a execução dos experimentos com a regra flexível e com o CONDA, a busca e o fichamento das referências, a redação e a revisão de todas
+as seções do artigo e a preparação dos slides. Cada seção partiu de um esqueleto aprovado pelo
+autor, e cada trecho entrou no artigo só depois da aprovação dele. O autor responde pelo
+conteúdo.
+
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+\end{document}

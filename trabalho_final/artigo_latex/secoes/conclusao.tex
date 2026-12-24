@@ -1,0 +1,11 @@
+\section{Conclusão}
+\label{sec:conclusao}
+
+Este trabalho verificou quando o aprendizado por reforço compensa ao reter mensagens do chat ao vivo para revisão humana. Para isso, o Q-learning e o SARSA foram comparados com regras e com bandidos contextuais num ambiente que simula a fila, o prazo e o moderador, em 17 cenários, e com mensagens do chat de um jogo.
+
+Aprender compensou no cenário em que a forma da regra não previa o comportamento do moderador. Nos demais, uma regra simples ajustada no treino bastou. Quatro achados sustentam essa resposta. Primeiro, com a mesma informação sobre a mensagem, os agentes não superam no cenário principal a regra de retenção, que fica no grupo de melhor desempenho em 13 dos 17 cenários, contra 10 dos agentes, e o que mais pesou foi saber se a mensagem tem um termo do catálogo. Segundo, levar em conta o efeito sobre a fila dá aos agentes um ganho pequeno, que desaparece no cenário principal quando a comparação é com o bandido UCB. Terceiro, quando o moderador aprova as codificadas, os agentes superam a regra de retenção ao aprender a bloqueá-las, mas a vantagem some se a regra também puder escolher o bloqueio no treino. Quarto, nas mensagens do chat do jogo, que não têm marcação de toxicidade codificada, os agentes não superam a regra e perdem para ela quando chegam mais tóxicas do que o moderador consegue rever.
+
+Quatro extensões seguem das limitações. A primeira é um moderador baseado em dados reais de revisão,
+ou uma equipe de moderadores, para testar o modelo de fila. A segunda é a validação que deixa um
+canal de fora, que mediria se o catálogo e o que se aprende valem para mensagens novas. A terceira é
+usar mais mensagens com toxicidade codificada, de outros canais e comunidades. A quarta é definir a recompensa com a comunidade de cada canal, para refletir as regras dele.

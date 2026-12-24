@@ -1,0 +1,500 @@
+% Referências do artigo final (Parte 2).
+% Conferidas em fontes abertas em 06/12/2026 (páginas oficiais da editora,
+% ACL Anthology, PMLR, JMLR, repositórios institucionais).
+% Campos marcados com "CONFERIR" não foram confirmados e devem ser checados
+% antes da entrega (de preferência no Scopus ou no Web of Science).
+
+%% ------------------------------------------------------------------
+%% Fundamentos de Q-learning e SARSA
+%% ------------------------------------------------------------------
+
+@book{sutton2018,
+  author    = {Sutton, Richard S. and Barto, Andrew G.},
+  title     = {Reinforcement Learning: An Introduction},
+  edition   = {2},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2018}
+}
+
+@article{watkins1992,
+  author  = {Watkins, Christopher J. C. H. and Dayan, Peter},
+  title   = {Q-learning},
+  journal = {Machine Learning},
+  volume  = {8},
+  number  = {3--4},
+  pages   = {279--292},
+  year    = {1992},
+  doi     = {10.1007/BF00992698}
+}
+
+@article{evendar2003,
+  author  = {Even-Dar, Eyal and Mansour, Yishay},
+  title   = {Learning Rates for {Q}-learning},
+  journal = {Journal of Machine Learning Research},
+  volume  = {5},
+  pages   = {1--25},
+  year    = {2003}
+}
+
+@techreport{rummery1994,
+  author      = {Rummery, G. A. and Niranjan, M.},
+  title       = {On-line {Q}-learning using connectionist systems},
+  institution = {Cambridge University Engineering Department},
+  number      = {CUED/F-INFENG/TR 166},
+  month       = sep,
+  year        = {1994}
+}
+
+%% ------------------------------------------------------------------
+%% Desenho da recompensa e custo dos erros
+%% ------------------------------------------------------------------
+
+@inproceedings{ng1999,
+  author    = {Ng, Andrew Y. and Harada, Daishi and Russell, Stuart J.},
+  title     = {Policy invariance under reward transformations: Theory and application to reward shaping},
+  booktitle = {Proceedings of the Sixteenth International Conference on Machine Learning (ICML)},
+  pages     = {278--287},
+  publisher = {Morgan Kaufmann},
+  year      = {1999}
+}
+
+@inproceedings{elkan2001,
+  author    = {Elkan, Charles},
+  title     = {The foundations of cost-sensitive learning},
+  booktitle = {Proceedings of the Seventeenth International Joint Conference on Artificial Intelligence (IJCAI)},
+  pages     = {973--978},
+  year      = {2001},
+  note      = {CONFERIR página final: o site do IJCAI indica 973--977}
+}
+
+%% ------------------------------------------------------------------
+%% Ajuste de parâmetros de Q-learning e SARSA
+%% ------------------------------------------------------------------
+
+@article{ottoni2016,
+  author  = {Ottoni, Andr{\'e} L. C. and Nepomuceno, Erivelton G. and Oliveira, Marcos S. de and Cordeiro, Lara T. and Lamperti, Rubisson D.},
+  title   = {An{\'a}lise da influ{\^e}ncia da taxa de aprendizado e do fator de desconto sobre o desempenho dos algoritmos {Q}-learning e {SARSA}: aplica{\c{c}}{\~a}o do aprendizado por refor{\c{c}}o na navega{\c{c}}{\~a}o aut{\^o}noma},
+  journal = {Revista Brasileira de Computa{\c{c}}{\~a}o Aplicada},
+  volume  = {8},
+  number  = {2},
+  pages   = {44--59},
+  year    = {2016},
+  doi     = {10.5335/rbca.v8i2.5249},
+  note    = {CONFERIR grafia exata do título em português no PDF}
+}
+
+@article{ottoni2018,
+  author  = {Ottoni, Andr{\'e} L. C. and Nepomuceno, Erivelton G. and Oliveira, Marcos S. de},
+  title   = {A response surface model approach to parameter estimation of reinforcement learning for the travelling salesman problem},
+  journal = {Journal of Control, Automation and Electrical Systems},
+  volume  = {29},
+  number  = {3},
+  pages   = {350--359},
+  year    = {2018}
+}
+
+@article{ottoni2020,
+  author  = {Ottoni, Andr{\'e} L. C. and Nepomuceno, Erivelton G. and Oliveira, Marcos S. de and Oliveira, Daniela C. R. de},
+  title   = {Tuning of reinforcement learning parameters applied to {SOP} using the {Scott--Knott} method},
+  journal = {Soft Computing},
+  volume  = {24},
+  number  = {6},
+  pages   = {4441--4453},
+  year    = {2020},
+  doi     = {10.1007/s00500-019-04206-w}
+}
+
+@article{ottoni2022,
+  author  = {Ottoni, Andr{\'e} L. C. and Nepomuceno, Erivelton G. and Oliveira, Marcos S. de and Oliveira, Daniela C. R. de},
+  title   = {Reinforcement learning for the traveling salesman problem with refueling},
+  journal = {Complex \& Intelligent Systems},
+  volume  = {8},
+  pages   = {2001--2015},
+  year    = {2022},
+  doi     = {10.1007/s40747-021-00444-4}
+}
+
+%% ------------------------------------------------------------------
+%% Opção de rejeitar e delegar ao humano (base do "reter")
+%% ------------------------------------------------------------------
+
+@article{chow1970,
+  author  = {Chow, C. K.},
+  title   = {On optimum recognition error and reject tradeoff},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {16},
+  number  = {1},
+  pages   = {41--46},
+  year    = {1970},
+  doi     = {10.1109/TIT.1970.1054406}
+}
+
+@inproceedings{madras2018,
+  author    = {Madras, David and Pitassi, Toniann and Zemel, Richard},
+  title     = {Predict responsibly: Improving fairness and accuracy by learning to defer},
+  booktitle = {Advances in Neural Information Processing Systems 31 (NeurIPS)},
+  year      = {2018}
+}
+
+@inproceedings{mozannar2020,
+  author    = {Mozannar, Hussein and Sontag, David},
+  title     = {Consistent estimators for learning to defer to an expert},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {119},
+  pages     = {7076--7087},
+  year      = {2020}
+}
+
+%% ------------------------------------------------------------------
+%% Moderação com revisão humana
+%% ------------------------------------------------------------------
+
+@article{gorwa2020,
+  author  = {Gorwa, Robert and Binns, Reuben and Katzenbach, Christian},
+  title   = {Algorithmic content moderation: Technical and political challenges in the automation of platform governance},
+  journal = {Big Data \& Society},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--15},
+  year    = {2020},
+  doi     = {10.1177/2053951719897945}
+}
+
+@inproceedings{lai2022,
+  author    = {Lai, Vivian and Carton, Samuel and Bhatnagar, Rajat and Liao, Q. Vera and Zhang, Yunfeng and Tan, Chenhao},
+  title     = {Human-{AI} collaboration via conditional delegation: A case study of content moderation},
+  booktitle = {Proceedings of the 2022 CHI Conference on Human Factors in Computing Systems},
+  publisher = {ACM},
+  year      = {2022},
+  doi       = {10.1145/3491102.3501999}
+}
+
+@misc{makhijani2021,
+  author       = {Makhijani, Rahul and Shah, Parikshit and Avadhanula, Vashist and Gocmen, Caner and Stier-Moses, Nicol{\'a}s E. and Mestre, Juli{\'a}n},
+  title        = {{QUEST}: Queue simulation for content moderation at scale},
+  howpublished = {arXiv:2103.16816},
+  year         = {2021},
+  note         = {Preprint. O DOI impresso no PDF (10.1145/1122445.1122456) é o exemplo padrão do modelo da ACM; não há evidência de publicação no KDD 2021}
+}
+
+@misc{lykouris2024,
+  author       = {Lykouris, Thodoris and Weng, Wentao},
+  title        = {Learning to defer in congested systems: The {AI}-human interplay},
+  howpublished = {arXiv:2402.12237},
+  year         = {2024},
+  note         = {Preprint (v4, ago. 2025)}
+}
+
+%% ------------------------------------------------------------------
+%% Dados e detectores em português; termos codificados
+%% ------------------------------------------------------------------
+
+@inproceedings{leite2020,
+  author    = {Leite, Jo{\~a}o A. and Silva, Diego F. and Bontcheva, Kalina and Scarton, Carolina},
+  title     = {Toxic language detection in social media for {B}razilian {P}ortuguese: New dataset and multilingual analysis},
+  booktitle = {Proceedings of the 1st Conference of the Asia-Pacific Chapter of the ACL and the 10th International Joint Conference on Natural Language Processing (AACL-IJCNLP)},
+  year      = {2020},
+}
+
+@inproceedings{vargas2022,
+  author    = {Vargas, Francielle and Carvalho, Isabelle and Rodrigues de G{\'o}es, Fabiana and Pardo, Thiago and Benevenuto, Fabr{\'i}cio},
+  title     = {{HateBR}: A large expert annotated corpus of {B}razilian {I}nstagram comments for offensive language and hate speech detection},
+  booktitle = {Proceedings of the Thirteenth Language Resources and Evaluation Conference (LREC)},
+  pages     = {7174--7183},
+  year      = {2022},
+}
+
+@inproceedings{magu2017,
+  author    = {Magu, Rijul and Joshi, Kshitij and Luo, Jiebo},
+  title     = {Detecting the hate code on social media},
+  booktitle = {Proceedings of the International AAAI Conference on Web and Social Media (ICWSM)},
+  volume    = {11},
+  number    = {1},
+  pages     = {608--611},
+  year      = {2017}
+}
+
+%% ------------------------------------------------------------------
+%% Comparação estatística
+%% ------------------------------------------------------------------
+
+@article{demsar2006,
+  author  = {Dem{\v{s}}ar, Janez},
+  title   = {Statistical comparisons of classifiers over multiple data sets},
+  journal = {Journal of Machine Learning Research},
+  volume  = {7},
+  pages   = {1--30},
+  year    = {2006}
+}
+
+%% ------------------------------------------------------------------
+%% Demais artigos da Parte 1 (A2 a A5)
+%% ------------------------------------------------------------------
+
+@misc{morrier2025,
+  author       = {Morrier, Jacob and Kocielnik, Rafal and Alvarez, R. Michael},
+  title        = {Reinforcement learning for efficient toxicity detection in competitive online video games},
+  howpublished = {arXiv:2503.20968},
+  year         = {2025},
+  note         = {Preprint}
+}
+
+@misc{saketos2026,
+  author       = {Saketos, Vasileios and R{\'e}veillard, William and Prouti{\`e}re, Alexandre and Dalleiger, Sebastian and Xiao, Ming},
+  title        = {To defer or not to defer? {O}nline learning with {LLMs} and congested experts},
+  howpublished = {arXiv:2610.15128},
+  year         = {2026},
+  note         = {Preprint}
+}
+
+@inproceedings{shukla2025,
+  author    = {Shukla, Prarabdh and Chong, Wei Yin and Patel, Yash and Schaffner, Brennan and Pruthi, Danish and Bhagoji, Arjun},
+  title     = {Silencing empowerment, allowing bigotry: Auditing the moderation of hate speech on {T}witch},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages     = {22771--22797},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.acl-long.1110}
+}
+
+@misc{avadhanula2022,
+  author       = {Avadhanula, Vashist and Abdul Baki, Omar and Bastani, Hamsa and Bastani, Osbert and Gocmen, Caner and Haimovich, Daniel and others},
+  title        = {Bandits for online calibration: An application to content moderation on social media platforms},
+  howpublished = {arXiv:2211.06516},
+  year         = {2022},
+  note         = {Oficina da NeurIPS 2022}
+}
+
+%% ------------------------------------------------------------------
+%% Moderação humana em chats ao vivo (acrescentado em 08/12/2026)
+%% ------------------------------------------------------------------
+
+@inproceedings{wohn2019,
+  author    = {Wohn, Donghee Yvette},
+  title     = {Volunteer moderators in {T}witch micro communities: How they get involved, the roles they play, and the emotional labor they experience},
+  booktitle = {Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems},
+  publisher = {ACM},
+  year      = {2019},
+  doi       = {10.1145/3290605.3300390}
+}
+
+@inproceedings{cai2022,
+  author    = {Cai, Jie and Wohn, Donghee Yvette},
+  title     = {Coordination and collaboration: How do volunteer moderators work as a team in live streaming communities?},
+  booktitle = {Proceedings of the 2022 CHI Conference on Human Factors in Computing Systems},
+  publisher = {ACM},
+  year      = {2022},
+  doi       = {10.1145/3491102.3517628}
+}
+
+@inproceedings{li2023,
+  author    = {Li, Na and Cai, Jie and Wohn, Donghee Yvette},
+  title     = {Ignoring as a moderation strategy for volunteer moderators on {T}witch},
+  booktitle = {Extended Abstracts of the 2023 CHI Conference on Human Factors in Computing Systems},
+  publisher = {ACM},
+  year      = {2023},
+  doi       = {10.1145/3544549.3585704}
+}
+
+@inproceedings{moon2023,
+  author    = {Moon, Jihyung and Lee, Dong-Ho and Cho, Hyundong and Jin, Woojeong and Park, Chan Young and Kim, Minwoo and May, Jonathan and Pujara, Jay and Park, Sungjoon},
+  title     = {Analyzing norm violations in live-stream chat},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {852--868},
+  year      = {2023},
+  doi       = {10.18653/v1/2023.emnlp-main.55}
+}
+
+@misc{youtube_moderar_chat,
+  author       = {{YouTube}},
+  title        = {Moderate live chat},
+  howpublished = {YouTube Help. \url{https://support.google.com/youtube/answer/9826490}},
+  note         = {Acesso em: 8 dez. 2026}
+}
+
+@misc{youtube_ferramentas_chat,
+  author       = {{YouTube}},
+  title        = {How to use moderation tools for live chat},
+  howpublished = {YouTube Help. \url{https://support.google.com/youtube/answer/10888907}},
+  note         = {Acesso em: 8 dez. 2026}
+}
+
+@misc{youtube_config_comentarios,
+  author       = {{YouTube}},
+  title        = {Learn about comment settings},
+  howpublished = {YouTube Help. \url{https://support.google.com/youtube/answer/9483359}},
+  note         = {Acesso em: 8 dez. 2026}
+}
+
+%% ------------------------------------------------------------------
+%% Bandidos contextuais (acrescentado em 08/12/2026)
+@inproceedings{li2010,
+  author    = {Li, Lihong and Chu, Wei and Langford, John and Schapire, Robert E.},
+  title     = {A contextual-bandit approach to personalized news article recommendation},
+  booktitle = {Proceedings of the 19th International Conference on World Wide Web (WWW)},
+  pages     = {661--670},
+  year      = {2010},
+  doi       = {10.1145/1772690.1772758}
+}
+
+@article{auer2002,
+  author  = {Auer, Peter and Cesa-Bianchi, Nicol{\`o} and Fischer, Paul},
+  title   = {Finite-time analysis of the multiarmed bandit problem},
+  journal = {Machine Learning},
+  volume  = {47},
+  number  = {2--3},
+  pages   = {235--256},
+  year    = {2002},
+  doi     = {10.1023/A:1013689704352}
+}
+
+%% ------------------------------------------------------------------
+%% Avaliação estatística (acrescentado em 08/12/2026)
+@inproceedings{nadeau1999,
+  author    = {Nadeau, Claude and Bengio, Yoshua},
+  title     = {Inference for the generalization error},
+  booktitle = {Advances in Neural Information Processing Systems 12 (NIPS 1999)},
+  pages     = {307--313},
+  year      = {1999},
+}
+
+@article{holm1979,
+  author  = {Holm, Sture},
+  title   = {A simple sequentially rejective multiple test procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  number  = {2},
+  pages   = {65--70},
+  year    = {1979}
+}
+
+@article{friedman1937,
+  author  = {Friedman, Milton},
+  title   = {The use of ranks to avoid the assumption of normality implicit in the analysis of variance},
+  journal = {Journal of the American Statistical Association},
+  volume  = {32},
+  number  = {200},
+  pages   = {675--701},
+  year    = {1937}
+}
+
+@article{kerby2014,
+  author  = {Kerby, Dave S.},
+  title   = {The simple difference formula: An approach to teaching nonparametric correlation},
+  journal = {Comprehensive Psychology},
+  volume  = {3},
+  pages   = {11.IT.3.1},
+  year    = {2014},
+  doi     = {10.2466/11.IT.3.1}
+}
+
+@book{efron1993,
+  author    = {Efron, Bradley and Tibshirani, Robert J.},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall},
+  address   = {New York},
+  year      = {1993}
+}
+
+@inproceedings{henderson2018,
+  author    = {Henderson, Peter and Islam, Riashat and Bachman, Philip and Pineau, Joelle and Precup, Doina and Meger, David},
+  title     = {Deep reinforcement learning that matters},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {32},
+  pages     = {3207--3214},
+  year      = {2018}
+}
+
+@misc{colas2018,
+  author       = {Colas, C{\'e}dric and Sigaud, Olivier and Oudeyer, Pierre-Yves},
+  title        = {How many random seeds? {S}tatistical power analysis in deep reinforcement learning experiments},
+  howpublished = {arXiv:1806.08295},
+  year         = {2018}
+}
+
+@inproceedings{agarwal2021,
+  author    = {Agarwal, Rishabh and Schwarzer, Max and Castro, Pablo Samuel and Courville, Aaron and Bellemare, Marc G.},
+  title     = {Deep reinforcement learning at the edge of the statistical precipice},
+  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS 2021)},
+  pages     = {29304--29320},
+  year      = {2021}
+}
+
+%% ------------------------------------------------------------------
+%% Bibliografia da disciplina e aprendizado por reforço automatizado (08/12/2026)
+@book{russell2022,
+  author    = {Russell, Stuart J. and Norvig, Peter},
+  title     = {Intelig{\^e}ncia Artificial: Uma Abordagem Moderna},
+  edition   = {4},
+  publisher = {LTC},
+  address   = {Rio de Janeiro},
+  year      = {2022}
+}
+
+@book{hutter2019,
+  editor    = {Hutter, Frank and Kotthoff, Lars and Vanschoren, Joaquin},
+  title     = {Automated Machine Learning: Methods, Systems, Challenges},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2019},
+  doi       = {10.1007/978-3-030-05318-5}
+}
+
+@book{brazdil2022,
+  author    = {Brazdil, Pavel and van Rijn, Jan N. and Soares, Carlos and Vanschoren, Joaquin},
+  title     = {Metalearning: Applications to Automated Machine Learning and Data Mining},
+  edition   = {2},
+  publisher = {Springer},
+  address   = {Cham},
+  year      = {2022},
+  doi       = {10.1007/978-3-030-67024-5}
+}
+
+@article{parkerholder2022,
+  author  = {Parker-Holder, Jack and Rajan, Raghu and Song, Xingyou and Biedenkapp, Andr{\'e} and Miao, Yingjie and Eimer, Theresa and Zhang, Baohe and Nguyen, Vu and Calandra, Roberto and Faust, Aleksandra and Hutter, Frank and Lindauer, Marius},
+  title   = {Automated reinforcement learning ({AutoRL}): A survey and open problems},
+  journal = {Journal of Artificial Intelligence Research},
+  volume  = {74},
+  pages   = {517--568},
+  year    = {2022},
+  doi     = {10.1613/jair.1.13596}
+}
+
+@article{mnih2015,
+  author  = {Mnih, Volodymyr and Kavukcuoglu, Koray and Silver, David and others},
+  title   = {Human-level control through deep reinforcement learning},
+  journal = {Nature},
+  volume  = {518},
+  number  = {7540},
+  pages   = {529--533},
+  year    = {2015},
+  doi     = {10.1038/nature14236}
+}
+
+@article{scott1974,
+  author  = {Scott, A. J. and Knott, M.},
+  title   = {A cluster analysis method for grouping means in the analysis of variance},
+  journal = {Biometrics},
+  volume  = {30},
+  number  = {3},
+  pages   = {507--512},
+  year    = {1974},
+  doi     = {10.2307/2529204}
+}
+
+@misc{amaral2026,
+  author       = {Israel Matias do Amaral},
+  title        = {Detecção de Toxicidade em Linguagem Codificada: um Estudo de Caso em uma Comunidade Gamer do {YouTube}},
+  howpublished = {Monografia (Graduação em Sistemas de Informação), Universidade Federal de Ouro Preto, João Monlevade},
+  year         = {2026}
+}
+
+@inproceedings{weld2021,
+  author    = {Weld, Henry and Huang, Guanghao and Lee, Jean and Zhang, Tongshu and Wang, Kunze and Guo, Xinghong and Long, Siqu and Poon, Josiah and Han, Caren},
+  title     = {{CONDA}: a {CONtextual} Dual-Annotated dataset for in-game toxicity understanding and detection},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021},
+  pages     = {2406--2416},
+  year      = {2021},
+  doi       = {10.18653/v1/2021.findings-acl.213}
+}

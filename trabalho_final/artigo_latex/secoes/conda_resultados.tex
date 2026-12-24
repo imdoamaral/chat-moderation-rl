@@ -1,0 +1,37 @@
+\subsection{O Resultado se Repete em Outro Chat?}
+\label{sec:res-conda}
+
+Sim, no que o CONDA permite testar: com a mesma informação sobre a mensagem, os agentes não superam a regra. Na
+Tabela~\ref{tab:conda}, eles e o bandido UCB são comparados com o corte na nota e com uma variante
+em que o corte sobe conforme a fila cresce. As 12 comparações recebem a correção de Holm em
+conjunto.
+
+\begin{table}[t]
+\centering
+\caption{Recompensa por mensagem no CONDA, média de 30 sementes}
+\label{tab:conda}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Método & Mesma & Fila \\
+ & proporção & sobrecarregada \\
+\midrule
+Publicar tudo                  & $-21{,}5$ & $-94{,}6$ \\
+Corte na nota                  & $-1{,}2$  & $-43{,}5$ \\
+Corte na nota com fila         & $-0{,}9$  & $-40{,}9$ \\ \linhafina
+Bandido ($\gamma = 0$)         & $-1{,}8$  & $-58{,}2$ \\
+Bandido UCB                    & $-1{,}4$  & $-58{,}2$ \\
+Q-learning                     & $-1{,}5$  & $-58{,}1$ \\
+SARSA                          & $-1{,}4$  & $-58{,}1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na \emph{mesma proporção}, as duas regras têm média maior que a dos agentes. O Q-learning fica a
+$-0{,}3$ [$-0{,}6$; $-0{,}1$] do corte na nota, com 10 vitórias, mas a diferença passa só no
+primeiro teste, como as demais dessa condição.
+
+Já na \emph{fila sobrecarregada}, as regras vencem nas 30 sementes, e as diferenças passam nos dois
+testes. O Q-learning fica a $-14{,}7$ [$-14{,}9$; $-14{,}4$] do corte na nota. Além disso, com os agentes, 11\%
+das mensagens expiram e são publicadas, contra menos de 1\% no corte na nota.

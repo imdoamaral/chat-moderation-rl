@@ -1,0 +1,16 @@
+\subsection{Mensagens de Outro Chat}
+\label{sec:conda}
+
+A comparação foi repetida no CONDA~\cite{weld2021}, uma coleção pública de mensagens do chat de
+partidas do jogo Dota 2, em inglês, rotuladas por pessoas. Os autores marcam a toxicidade explícita e a implícita, que se percebe pelo contexto da conversa, e as duas contam aqui como tóxicas. Porém, eles não marcam a toxicidade codificada e, por isso, o CONDA não avalia essa parte do trabalho.
+
+As partidas foram divididas ao meio: metade serve só para treinar o detector, uma regressão logística sobre o texto, e a outra alimenta o ambiente, com 17.657 mensagens, 3.368 delas tóxicas. Em
+cada repetição, 30\% dessas partidas vão para o teste.
+
+Sem toxicidade codificada, não há catálogo de termos. Por isso, o estado fica com a nota e a fila, como no
+cenário \emph{sem termo do catálogo}, e a regra é o corte na nota. Publicar uma tóxica custa
+$-500$, e os demais valores são os do cenário principal.
+
+São duas condições. Na \emph{mesma proporção}, as tóxicas são sorteadas até formar 4,5\% das
+mensagens, como nos dados do trabalho de origem. Já na \emph{fila sobrecarregada}, fica a proporção
+original, de 19\%, quase o dobro do que o moderador consegue rever. Nela, a retida que expira é publicada, pois, se ficasse oculta, encher a fila removeria tóxicas sem custo de revisão.

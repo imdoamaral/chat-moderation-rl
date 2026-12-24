@@ -1,0 +1,31 @@
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+No aprendizado por reforço, um agente observa o estado do ambiente, escolhe uma ação e recebe uma
+recompensa, e o ambiente passa a um novo estado~\cite{sutton2018}. Quando o estado seguinte e a
+recompensa dependem só do estado e da ação atuais, o problema é um processo de decisão de Markov. Nesse processo, a política é a regra que escolhe uma ação em cada
+estado, e o agente busca a política que maximiza o retorno esperado
+\begin{equation}
+G_t = \sum_{k=0}^{\infty} \gamma^k\, r_{t+k+1},
+\label{eq:retorno}
+\end{equation}
+em que $r_{t+k+1}$ é a recompensa recebida $k$ passos depois de $t$ e o fator de desconto
+$\gamma$, entre 0 e 1, define o peso das recompensas futuras. Dessa forma, com $\gamma = 0$, o agente maximiza só a recompensa imediata, como faz um bandido contextual, que trata cada decisão
+como se ela não mudasse as situações seguintes~\cite{li2010,sutton2018}.
+
+O Q-learning e o SARSA estimam o valor $Q(s,a)$ de cada par estado e ação a partir da
+recompensa recebida e da estimativa no estado seguinte. O Q-learning atualiza esse valor pela
+Equação~\eqref{eq:qlearning}, e o SARSA pela Equação~\eqref{eq:sarsa}~\cite{sutton2018,watkins1992,rummery1994}:
+\begin{equation}
+Q(s,a) \leftarrow Q(s,a) + \alpha\left[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\right],
+\label{eq:qlearning}
+\end{equation}
+\begin{equation}
+Q(s,a) \leftarrow Q(s,a) + \alpha\left[r + \gamma\, Q(s',a') - Q(s,a)\right],
+\label{eq:sarsa}
+\end{equation}
+em que $s$ é o estado, $a$ a ação, $r$ a recompensa imediata, $s'$ e $a'$ o estado e a ação
+seguintes, e $\alpha$ a taxa de aprendizado. Na política
+$\varepsilon$-gulosa, o agente escolhe uma ação ao acaso com probabilidade $\varepsilon$ e,
+nos demais casos, a ação de maior $Q(s,a)$. O Q-learning usa no estado seguinte a ação de maior
+valor, mesmo que a política escolha outra ao explorar, e por isso aprende fora da política. Já o SARSA usa a ação $a'$ que a política de fato escolhe e, assim, aprende dentro dela.

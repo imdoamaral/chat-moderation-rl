@@ -1,0 +1,712 @@
+\documentclass[aspectratio=169,10pt,t]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[noend]{algpseudocode}
+\usepackage{fancyvrb}
+
+
+% Paleta das figuras do artigo (codigo/analise.py).
+\definecolor{texto}{HTML}{191919}
+\definecolor{texto2}{HTML}{666666}
+\definecolor{grade}{HTML}{E6E6E6}
+\definecolor{azul}{HTML}{257DE0}
+\definecolor{laranja}{HTML}{F47230}
+\definecolor{verde}{HTML}{00B894}
+\definecolor{roxo}{HTML}{6A4CE2}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=texto}
+\setbeamercolor{structure}{fg=azul}
+\setbeamercolor{frametitle}{fg=texto}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.35em}\insertframetitle\par\vspace{0.1em}%
+  {\color{azul}\rule{2.2cm}{1.5pt}}\par\vspace{0.15em}}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+% Pergunta de transição no rodapé (régua, seção 6). Ela fica dentro do rodapé, com a altura
+% reservada em todos os slides, para que o texto do slide nunca passe por cima dela.
+\newcommand{\perguntaatual}{}
+\newcommand{\pergunta}[1]{\gdef\perguntaatual{#1}}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfill{\color{azul}\small\itshape\strut\perguntaatual}\hspace{1.2em}}%
+  \vspace{0.15em}%
+  \hbox to \paperwidth{\hspace{1.2em}{\color{texto2}\tiny Israel Matias do Amaral
+  \textbullet{} Aprendizado por Reforço (PCC183)}\hfill
+  {\color{texto2}\tiny\insertframenumber/\inserttotalframenumber}\hspace{1.2em}}%
+  \vspace{0.45em}%
+  \gdef\perguntaatual{}}
+
+% Resposta curta no topo dos slides de resultados.
+\newcommand{\resposta}[1]{{\large\bfseries #1}\par\vspace{0.4em}}
+
+% Como ler uma diferença entre dois métodos (legenda no slide 11; os símbolos vêm sempre
+% acompanhados de texto, nunca sozinhos).
+\newcommand{\robusta}{$\checkmark\!\checkmark$}
+\newcommand{\soprimeiro}{$\checkmark$}
+\newcommand{\semdif}{$=$}
+
+% Pseudocódigo em português, no formato da aula 5.
+\algrenewcommand\algorithmicrepeat{\textbf{Repita}}
+\algrenewcommand\algorithmicuntil{\textbf{até}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\newcommand{\novo}{\hfill{\color{laranja}$\triangleleft$}}
+
+% Trecho de código: palavras-chave em azul e comentários em cinza.
+\newcommand{\kw}[1]{\textcolor{azul}{\textbf{#1}}}
+\newcommand{\cm}[1]{\textcolor{texto2}{#1}}
+\renewcommand{\theFancyVerbLine}{\textcolor{texto2}{\tiny\arabic{FancyVerbLine}}}
+
+\begin{document}
+
+%% 1 ------------------------------------------------------------------
+\begin{frame}[plain]
+\vspace{2.2em}
+{\color{azul}\rule{3cm}{2pt}}\par\vspace{0.8em}
+{\LARGE\bfseries Aprendizado por Reforço e Regras Simples na Retenção de Mensagens
+para Revisão Humana em Chat ao Vivo\par}
+\vspace{2em}
+{\large Israel Matias do Amaral}\par\vspace{0.4em}
+{\color{texto2}Aprendizado por Reforço (PCC183) \textbullet{} PPGCC/UFOP\par
+Prof. André Luiz C. Ottoni \textbullet{} 11 de dezembro de 2026}
+\end{frame}
+
+%% 2 ------------------------------------------------------------------
+\begin{frame}{O problema}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{0.5em}
+\item No chat ao vivo, as mensagens passam rápido (Moon et al., 2023), e em canais pequenos
+quem modera costuma ser voluntário (Wohn, 2019). Para ajudar, há detectores automáticos de
+ofensas.
+\item O moderador ainda enfrenta um caso mais difícil: parte das ofensas vem \textbf{em código},
+uma palavra ou um emoji comum que, naquela comunidade, tem sentido ofensivo. São as mensagens
+\textbf{codificadas}.
+\item É nelas que os detectores têm mais dificuldade: encontram de metade a quase todas as ofensas
+explícitas e menos da metade das codificadas, a não ser quando recebem o catálogo.
+\end{itemize}
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\textbf{Quanto das tóxicas os detectores encontram}\par
+{\color{texto2}\footnotesize trabalho de origem (Amaral, 2026)}\par\vspace{0.5em}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Explícitas & 48\% a 90\% \\
+Codificadas$^{\dagger}$ & 1,9\% a 43\% \\
+Codificadas, com o catálogo$^{*}$ & 96\% a 98\% \\
+\bottomrule
+\end{tabular}\par\vspace{0.6em}
+{\footnotesize \textbf{Catálogo}: lista dos códigos da comunidade, montada no trabalho de
+origem.\par
+$^{*}$três modelos de linguagem, com o catálogo na instrução.\par
+$^{\dagger}$sem catálogo nem exemplos na instrução. O maior valor é do Gemini 2.5 \emph{flash}. Fora
+da faixa: um detector que apontou quase metade das mensagens.}
+\end{column}
+\end{columns}
+\pergunta{Se o detector erra, o que fazer com o que ele aponta?}
+\end{frame}
+
+%% 3 ------------------------------------------------------------------
+\begin{frame}{Reter em vez de remover}
+\small
+\begin{itemize}\setlength{\itemsep}{0.3em}
+\item Os detectores erram muito: de cada 10 mensagens que eles apontam, menos de 3 são tóxicas.
+Por isso, apagar tudo o que apontam apagaria mais normais do que tóxicas (Gorwa et al., 2020).
+\item A saída que YouTube e Twitch oferecem é \textbf{reter}: segurar a mensagem até um moderador
+decidir. Se ela era normal, o erro vira só atraso.
+\item O custo dessa saída é a fila: o moderador dá conta de pouco, cada mensagem retida aumenta
+a fila das próximas, e a decisão de agora passa a afetar as seguintes.
+\end{itemize}
+{\footnotesize\color{texto2}Como um robô que separa peças suspeitas para um inspetor humano: se
+mandar peças demais, o inspetor não dá conta.}\par
+\centering
+\begin{tikzpicture}[
+  caixa/.style={draw=texto2, rounded corners=2pt, align=center, font=\footnotesize,
+                minimum height=0.7cm, inner sep=3pt},
+  seta/.style={-{Stealth[length=2mm]}, semithick, color=texto2}]
+\node[caixa] (msg) {mensagem};
+\node[caixa, right=0.7cm of msg, draw=azul, text=azul] (ag) {agente};
+\node[caixa, above right=0.05cm and 0.9cm of ag] (pub) {publicar};
+\node[caixa, below right=0.05cm and 0.9cm of ag] (fila) {fila};
+\node[caixa, right=0.5cm of fila] (mod) {moderador decide\\1 a cada 10 do chat};
+\node[caixa, right=0.5cm of mod] (dec) {publica\\ou remove};
+\node[font=\footnotesize, text=texto2, right=0.4cm of dec] (exp) {se esperar demais, some};
+\draw[seta] (msg) -- (ag);
+\draw[seta] (ag) -- (pub);
+\draw[seta] (ag) -- node[below left, font=\scriptsize]{reter} (fila);
+\draw[seta] (fila) -- (mod);
+\draw[seta] (mod) -- (dec);
+\end{tikzpicture}
+\pergunta{Como decidir o que reter?}
+\end{frame}
+
+%% 4 ------------------------------------------------------------------
+\begin{frame}{Trabalhos relacionados}
+\begin{itemize}\setlength{\itemsep}{0.8em}
+\item \textbf{A ideia mais antiga} é pedir ajuda a um humano quando há dúvida (Chow, 1970;
+Madras et al., 2018; Mozannar e Sontag, 2020). Ela supõe que o humano responde na hora.
+\item \textbf{Trabalhos recentes tiram essa suposição} com uma fila de revisão (Lykouris e
+Weng, 2024; Saketos et al., 2026), mas usam algoritmos próprios.
+\item \textbf{Na moderação em escala}, usa-se o bandido contextual (Avadhanula et al., 2022;
+Morrier et al., 2025), que trata cada decisão como isolada, sem efeito nas seguintes.
+\item \textbf{Aqui juntamos os dois lados}: a fila, com o Q-learning e o SARSA da disciplina, no
+chat ao vivo em português, com mensagens codificadas.
+\end{itemize}
+\pergunta{O que este trabalho pergunta?}
+\end{frame}
+
+%% 5 ------------------------------------------------------------------
+\begin{frame}{Objetivo e perguntas}
+Verificar quando compensa usar o aprendizado por reforço para decidir quais mensagens do chat ao
+vivo reter para um moderador com capacidade limitada.
+\vspace{0.6em}
+\begin{columns}[T]
+\begin{column}{0.6\textwidth}
+\small
+\textbf{Episódico ou sequencial? (aula 2)}\par\vspace{0.3em}
+\begin{itemize}\setlength{\itemsep}{0.25em}
+\item O problema é \textbf{sequencial}: reter agora aumenta a fila que as próximas mensagens
+vão encontrar.
+\item O \textbf{bandido contextual} vê a mensagem e a fila, mas conta só os pontos de agora. Ele
+trata cada mensagem como isolada, como se o problema fosse episódico.
+\item O \textbf{Q-learning} e o \textbf{SARSA} contam também o efeito nas próximas.
+\item Aqui, os três usam o mesmo algoritmo, e só muda o fator de desconto: $\gamma = 0$ no
+bandido (só o agora) e $\gamma = 0{,}9$ nos agentes.
+\end{itemize}
+\end{column}
+\begin{column}{0.36\textwidth}
+\small
+\textbf{Três perguntas}\par\vspace{0.4em}
+\begin{enumerate}\setlength{\itemsep}{0.4em}
+\item Aprender vale mais que uma regra simples?
+\item Pensar na fila ajuda?
+\item Quando o aprendizado ganha da melhor regra?
+\end{enumerate}
+\end{column}
+\end{columns}
+\pergunta{Com que dados?}
+\end{frame}
+
+%% 6 ------------------------------------------------------------------
+\begin{frame}{Dados}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\setlength{\itemsep}{0.7em}
+\item 3.500 mensagens reais do chat de sete canais de uma comunidade de jogos (Canal\_A a
+Canal\_G), rotuladas à mão no trabalho de origem.
+\item Delas, 157 são tóxicas: 102 explícitas e 55 codificadas.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{O agente não lê o texto. Ele vê só duas coisas}\par\vspace{0.5em}
+\begin{enumerate}\setlength{\itemsep}{0.7em}
+\item a \textbf{nota} do detector, de 0 a 1;
+\item se a mensagem tem um \textbf{termo do catálogo}: 52 das 55 codificadas têm, e só 22 das
+3.343 normais, ou legítimas.
+\end{enumerate}
+\end{column}
+\end{columns}
+\vfill
+{\footnotesize\color{texto2}Detector principal: BERTweet.BR ajustado no conjunto ToLD-BR.}
+\pergunta{Como o agente enxerga isso?}
+\end{frame}
+
+%% 7 ------------------------------------------------------------------
+\begin{frame}{Modelagem, no formato da aula 4}
+\relax{\small Com a nota, o catálogo e a fila, o problema vira um processo de decisão de Markov.\par}\vspace{0.2em}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\small
+\textbf{O que o agente vê}: o estado ($5 \times 2 \times 5 = 50$), formado pela nota, em 5 faixas
+de 0 a 1; por haver ou não termo do catálogo; e pelo tamanho da fila: 0, 1 a 2, 3 a 5, 6 a 10,
+11 ou mais.\par\vspace{0.3em}
+\textbf{O que ele pode fazer}: publicar ou reter; em alguns cenários, também bloquear
+(remover sem o moderador).\par\vspace{0.3em}
+\textbf{O que ele controla}: só a fila. A próxima mensagem chega ao acaso.\par\vspace{0.3em}
+\textbf{Do outro lado da fila, o moderador} tira e decide uma mensagem a cada 10 que chegam ao
+chat, sempre a mais antiga. A retida que esperaria mais de 100 some sem ser publicada.
+\end{column}
+\begin{column}{0.44\textwidth}
+\small
+\textbf{Recompensa: os pontos de cada desfecho}\par
+{\color{texto2}\footnotesize cenário principal, moderador perfeito}\par\vspace{0.2em}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Mensagem / Ação & Publicar & Reter & Bloquear \\
+\midrule
+Normal     & $+1$     & $-10$  & $-100$ \\
+Explícita  & $-500$   & $+100$ & $+100$ \\
+Codificada & $-1.000$ & $+100$ & $+100$ \\
+\bottomrule
+\end{tabular}\par\vspace{0.2em}
+{\footnotesize Os pontos dizem ao agente o que importa: publicar uma tóxica custa caro; reter uma normal custa pouco, porque só a atrasa.
+Cada passo de espera na fila tira mais 1 ponto.}
+\end{column}
+\end{columns}
+\pergunta{Como o agente aprende?}
+\end{frame}
+
+%% 8 ------------------------------------------------------------------
+\begin{frame}{Algoritmo, no formato da aula 5 (Sutton e Barto, 2018)}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\scriptsize
+\begin{algorithmic}[1]
+\State Definir os parâmetros $\alpha_0$, $\gamma$, $\varepsilon$
+\State Para cada $(s,a)$ inicialize $Q(s,a)=0$ e $n(s,a)=0$
+\For{cada episódio de 200 mensagens}
+  \State fila $\gets 0$; observe o estado $s$ \novo
+  \State Selecione $a$ pela política $\varepsilon$-gulosa
+  \Repeat
+    \State Execute a ação $a$ sobre a mensagem atual
+    \State Se $a$ é reter, calcule a espera $w$ até a revisão \novo
+    \State Se $w > P$, ela expira; senão, entra na fila \novo
+    \State Receba a recompensa $r$ do desfecho, menos $w$ \novo
+    \State A cada $k$ passos, o moderador revê uma da fila \novo
+    \State Observe $s'$: nova mensagem e nível da fila \novo
+    \State Selecione $a'$ pela política $\varepsilon$-gulosa
+    \State $n(s,a) \gets n(s,a)+1$; $\alpha \gets \alpha_0/n(s,a)^{0{,}6}$ \novo
+    \State Atualize $Q(s,a)$ pelo Q-learning ou pelo SARSA
+    \State $s \gets s'$; $a \gets a'$
+  \Until{o fim do episódio}
+\EndFor
+\end{algorithmic}
+\end{column}
+\begin{column}{0.4\textwidth}
+\small\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}
+{\footnotesize\color{texto2}$Q(s,a)$: valor de fazer $a$ em $s$, agora e no futuro.}\par
+{\footnotesize Os três métodos só diferem na linha 15, a atualização:\par}
+\textbf{Q-learning}: melhor ação seguinte
+\[ \begin{aligned} & Q(s,a) \leftarrow Q(s,a) \\
+   & \quad + \alpha\big[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\big] \end{aligned} \]
+\textbf{SARSA}: ação que a política escolhe
+\[ \begin{aligned} & Q(s,a) \leftarrow Q(s,a) \\
+   & \quad + \alpha\big[r + \gamma\, Q(s',a') - Q(s,a)\big] \end{aligned} \]
+\textbf{Bandido}: o mesmo algoritmo com $\gamma = 0$.
+\end{column}
+\end{columns}
+{\footnotesize {\color{laranja}$\triangleleft$}\ {\color{texto2}linhas novas em relação à aula.}
+\textbf{Q-learning e SARSA}: $\gamma = 0{,}9$. \textbf{Todos}: $\varepsilon = 0{,}1$,
+ou seja, em 10\% das vezes testam uma ação ao acaso. Treino de 3.000 episódios. Os valores
+foram fixados antes do experimento; numa grade de 150 combinações, eles explicam só 13\% da
+variação (apoio 20).\par}
+\pergunta{Como fica uma atualização com números?}
+\end{frame}
+
+%% 9 ------------------------------------------------------------------
+\begin{frame}{Exemplo de atualização}
+\begin{columns}[T]
+\begin{column}{0.61\textwidth}
+\footnotesize
+\textbf{O ciclo de cada mensagem}\par
+\begin{enumerate}\setlength{\itemsep}{0.1em}
+\item \textbf{Está em $s$ e escolhe a ação $a$.} Nota alta, sem termo, fila vazia. É a primeira
+vez nessa situação, e na tabela tudo vale 0. Na exploração ($\varepsilon$), sorteia: reter.
+\item \textbf{Recebe os pontos $r$ e observa $s'$, a situação imediatamente seguinte.} Era
+explícita, e vai esperar 1 mensagem: $r = 100 - 1 = 99$, cobrados na hora. Em $s'$ a nota é
+baixa e a fila tem 1, porque a retida ainda espera. Pelas visitas anteriores a $s'$, a tabela
+diz que ali vale \textbf{2}.
+\item \textbf{Atualiza só o valor de ($s$, reter), usando $r$ e o valor de $s'$.}
+$99 + 0{,}9 \times 2 = 100{,}8$. A taxa de aprendizado $\alpha$ começa em 0,5 e diminui a cada visita, para que as
+primeiras experiências pesem mais e as seguintes só ajustem: $0 + 0{,}5 \times 100{,}8 =$ \textbf{50,4}.
+\item \textbf{$s'$ passa a ser o novo $s$, e o ciclo recomeça.}
+\end{enumerate}\vspace{0.1em}
+$s$ fica guardado só até a chegada de $s'$, que é o que falta para fazer a conta.
+\end{column}
+\begin{column}{0.36\textwidth}
+\footnotesize
+\textbf{Como $s'$ entra na conta}\par\vspace{0.2em}
+\begin{itemize}\setlength{\itemsep}{0.3em}
+\item \textbf{Q-learning}: usa o maior valor de $s'$ (2): \textbf{50,4}.
+\item \textbf{SARSA}: usa o valor da ação que vai fazer em $s'$. Aqui também é publicar (2),
+então dá o mesmo: \textbf{50,4}.
+\item \textbf{Bandido}: não usa $s'$: $0 + 0{,}5 \times 99 =$ \textbf{49,5}.
+\end{itemize}\vspace{0.4em}
+A única diferença é o futuro: $0{,}9 \times 2$.\par\vspace{0.3em}
+Na próxima vez nessa situação, reter vale 50,4 e publicar vale 0: ele retém sem precisar
+sortear.\par\vspace{0.3em}
+{\color{texto2}Valores da tabela ilustrativos, como na aula 5.}
+\end{column}
+\end{columns}
+\pergunta{Onde está isso no código?}
+\end{frame}
+
+%% 10 -----------------------------------------------------------------
+\begin{frame}[fragile]{Implementação}
+\centering
+\begin{tikzpicture}[
+  caixa/.style={draw=texto2, rounded corners=2pt, align=center, font=\scriptsize,
+                minimum height=0.9cm, text width=1.95cm, inner sep=2pt},
+  seta/.style={-{Stealth[length=1.8mm]}, semithick, color=texto2}]
+\node[caixa] (a) {\texttt{preparar\_dados}\\dados sem texto};
+\node[caixa, right=0.25cm of a] (b) {\texttt{ambiente}\\estado, fila,\\moderador};
+\node[caixa, right=0.25cm of b, draw=azul] (c) {\texttt{agentes}\\Q-learning, SARSA,\\bandido, regras};
+\node[caixa, right=0.25cm of c] (d) {\texttt{experimento}\\cenários $\times$\\30 repetições};
+\node[caixa, right=0.25cm of d] (e) {\texttt{estatistica}\\testes\\estatísticos};
+\node[caixa, right=0.25cm of e] (f) {\texttt{analise}\\tabelas e\\figuras};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[seta] (\x) -- (\y);
+\end{tikzpicture}
+\par\vspace{0.1em}
+\begin{Verbatim}[fontsize=\footnotesize,commandchars=\\\{\},xleftmargin=1.2cm,xrightmargin=1.2cm,baselinestretch=0.92,frame=lines,framerule=0.6pt,rulecolor=\color{azul},framesep=1mm,label={\scriptsize\color{azul}\texttt{agentes.py}},numbers=left,numbersep=6pt]
+\cm{# o que viu: os pontos de agora mais o valor de onde foi parar}
+\kw{if} gama == 0.0:                        \cm{# bandido: ignora o futuro}
+    alvo = r
+\kw{elif} sarsa:                            \cm{# SARSA: a ação que vai fazer}
+    alvo = r + gama * Q[s2, a2]
+\kw{else}:                                  \cm{# Q-learning: a melhor ação}
+    alvo = r + gama * Q[s2].max()
+diferenca = alvo - Q[s, a]             \cm{# o que viu menos o que esperava}
+visitas[s, a] += 1
+alfa_t = alfa / visitas[s, a] ** 0.6   \cm{# aprende menos a cada visita}
+Q[s, a] += alfa_t * diferenca          \cm{# novo valor}
+\end{Verbatim}
+\raggedright\footnotesize
+{\color{texto2}Atualização do slide anterior, simplificada de \texttt{agentes.py} (linhas 84 a 94)
+para o slide.} Python, com numpy e scipy; em cada repetição, os métodos enfrentam as mesmas
+mensagens.
+\pergunta{Como comparar os métodos?}
+\end{frame}
+
+%% 11 -----------------------------------------------------------------
+% Slide 11 sem nome e sem pergunta no rodapé, a pedido do autor, para liberar espaço.
+{\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfill{\color{texto2}\tiny\insertframenumber/\inserttotalframenumber}\hspace{1.2em}}%
+  \vspace{0.45em}}
+\begin{frame}{Cenários e avaliação}
+\relax{\small Para responder às três perguntas, comparamos sete métodos em 17 cenários. Cada pergunta
+é uma comparação: 1, agentes contra regras; 2, agentes contra o bandido; 3, o ranking nos 17
+cenários.\par}\vspace{0.1em}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\small
+\textbf{Os que aprendem}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Q-learning e SARSA, que pensam na fila
+\item o bandido ($\gamma = 0$), que olha só o agora
+\end{itemize}\vspace{0.05em}
+\textbf{As regras fixas}, da mais simples para a mais completa
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item publicar tudo e escolha aleatória, como referência
+\item \textbf{corte na nota}: retém se a nota passa de um corte escolhido no treino
+\item \textbf{regra de retenção}: o corte na nota mais o termo do catálogo; retém também toda
+mensagem com termo
+\end{itemize}
+\end{column}
+\begin{column}{0.54\textwidth}
+\small
+\textbf{Cenários}: o principal e 16 variações, uma mudança por vez (moderador, pontos,
+detector, capacidade de revisão).\par\vspace{0.45em}
+\textbf{Medida}: pontos por mensagem; quanto maior, melhor. Publicar tudo dá $-29$; o máximo
+possível é $+5$.\par\vspace{0.45em}
+\textbf{Repetições}: tudo é repetido 30 vezes, com 70\% das mensagens para treino e 30\%
+(1.050) para teste.\par\vspace{0.45em}
+\textbf{Dois testes em cada comparação} {\footnotesize\color{texto2}(apoio 19)}\par\vspace{0.1em}
+1º, Wilcoxon pareado, com correção de Holm;\par
+2º, mais rigoroso, $t$ corrigido de Nadeau e Bengio.\par\vspace{0.3em}
+\robusta{} passa nos dois (robusta)\quad \soprimeiro{} passa só no primeiro\par
+\semdif{} sem diferença detectável
+\end{column}
+\end{columns}
+\end{frame}
+}
+
+%% 12 -----------------------------------------------------------------
+\begin{frame}{1. Aprender vale mais que uma regra simples?}
+\resposta{Não supera a regra de retenção, mas a diferença é pequena.}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Método & Pontos & Codificadas \\
+ & por mensagem & removidas \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Com aprendizado}} \\
+\hspace{1em}SARSA                  & $-9{,}1$  & 97\% \\
+\hspace{1em}Q-learning             & $-9{,}3$  & 97\% \\
+\hspace{1em}Bandido ($\gamma = 0$) & $-10{,}4$ & 97\% \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Sem aprendizado}} \\
+\hspace{1em}Regra de retenção      & $-9{,}0$  & 96\% \\
+\hspace{1em}Publicar tudo          & $-29{,}0$ & 0\%  \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize\color{texto2}Cenário principal, média das 30 repetições.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{0.5em}
+\item A regra de retenção fica 0,1 a 0,4 à frente dos agentes, sem diferença robusta.
+\item Regra e agentes reduzem a perda de publicar tudo a cerca de um terço: de \mbox{$-29$ para $-9$ a $-10$}.
+\item O que faz a diferença é o catálogo: ele vale cerca de 15 pontos por mensagem
+(slide 15).
+\end{itemize}
+\end{column}
+\end{columns}
+\pergunta{E pensar na fila?}
+\end{frame}
+
+%% 13 -----------------------------------------------------------------
+\begin{frame}{2. Pensar na fila ajuda?}
+\resposta{Pouco: os agentes ganham do bandido, mas por diferença pequena.}
+\begin{columns}[T]
+\begin{column}{0.38\textwidth}
+\small
+\textbf{Nota a partir da qual retém uma mensagem sem termo do catálogo}\par\vspace{0.4em}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Fila & Bandido & Q-learning \\
+ & ($\gamma = 0$) & e SARSA \\
+\midrule
+vazia  & 0,2 & 0,4 \\
+1 a 2  & 0,4 & 0,6 \\
+3 a 5  & 0,6 & 0,6 \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize\color{texto2}Ação mais frequente nas 30 repetições.}
+\end{column}
+\begin{column}{0.58\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{0.15em}
+\item Os agentes ganham do bandido nos seis cenários comparados (\soprimeiro), mas por pouco: de
+0,3 a 1,2 pontos por mensagem em cinco deles.
+\item A diferença está em como usam a fila. Com a fila vazia, eles só retêm a partir da nota 0,4;
+o bandido, a partir de 0,2. Assim deixam o moderador livre, e a espera cai de 30 para cerca de
+20 passos.
+\item A vantagem só cresce quando o futuro pesa mais: com a espera cobrada aos poucos e
+$\gamma = 0{,}99$, chega a cerca de 4 (\robusta{} para o Q-learning).
+\item Mesmo assim, a regra de retenção, que não aprende, fica à frente na média em cinco dos seis
+cenários.
+\end{itemize}
+\end{column}
+\end{columns}
+\pergunta{Então quando o aprendizado ganha da regra?}
+\end{frame}
+
+%% 14 -----------------------------------------------------------------
+\begin{frame}{3. Quando o aprendizado ganha da melhor regra?}
+\resposta{Quando o moderador age de um jeito que a regra não prevê.}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Método & Posição & Cenários entre \\
+ & média & os melhores \\
+\midrule
+Regra de retenção      & 1,91 & 13 \\
+SARSA                  & 2,12 & 10 \\
+Q-learning             & 2,59 & 10 \\
+Bandido ($\gamma = 0$) & 3,82 & 3  \\
+\bottomrule
+\end{tabular}\par
+{\footnotesize\color{texto2}Ranking nos 17 cenários; posição 1 é a melhor. Corte na nota,
+publicar tudo e aleatória vêm depois.}
+\end{column}
+\begin{column}{0.58\textwidth}
+\small
+A regra lidera no geral: fica entre os melhores em 13 dos 17 cenários. Mas há uma exceção:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Num cenário, o agente também pode \textbf{bloquear}, e o moderador \textbf{deixa passar}
+as codificadas.
+\item A regra, fixa, continua mandando essas mensagens ao moderador, e elas acabam publicadas.
+\item Os agentes percebem pelos pontos que mandar ao moderador não adianta e passam a
+bloqueá-las.
+\end{enumerate}
+Resultado: removem 93\% das codificadas, contra 1,5\% da regra. O Q-learning fica 15,4 pontos à
+frente (\robusta).\par
+O bandido, que não pensa na fila, também aprende a bloquear. O ganho vem de \textbf{aprender com
+o moderador}, não de pensar na fila.
+\end{column}
+\end{columns}
+\pergunta{E o que mais pesa nos resultados?}
+\end{frame}
+
+%% 14b ----------------------------------------------------------------
+\begin{frame}{O que pesa nos resultados}
+\resposta{A informação pesa mais que o método.}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\small
+\textbf{Pontos por mensagem, cenário principal}\par\vspace{0.3em}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}r@{}}
+\toprule
+O que o método usa & Pontos \\
+\midrule
+nada (publicar tudo) & $-29{,}0$ \\
+só a nota (corte na nota) & $-23{,}9$ \\
+só o termo do catálogo (lista de termos) & $-13{,}4$ \\
+nota e termo (regra de retenção) & $-9{,}0$ \\
+nota e termo, aprendendo (Q-learning e SARSA) & \mbox{$-9{,}3$ a $-9{,}1$} \\
+\bottomrule
+\end{tabular}\par\vspace{0.5em}
+\small O catálogo vale cerca de 15 pontos; aprender, menos de 1.
+\end{column}
+\begin{column}{0.41\textwidth}
+\small
+\textbf{O que explica a variação}\par
+{\footnotesize\color{texto2}grade de 150 combinações (apoio 20)}\par\vspace{0.3em}
+\begin{tabular}{@{}lr@{}}
+\toprule
+divisão das mensagens & 61\% \\
+hiperparâmetros ($\alpha$, $\gamma$, $\varepsilon$) & 13\% \\
+algoritmo (Q-learning ou SARSA) & 0,1\% \\
+\bottomrule
+\end{tabular}\par\vspace{0.5em}
+As diferenças entre a regra e os agentes (0,1 a 0,4) são menores que a variação de uma divisão
+para outra. Por isso as comparações são pareadas.
+\end{column}
+\end{columns}
+\pergunta{O que concluímos?}
+\end{frame}
+
+%% 15 -----------------------------------------------------------------
+\begin{frame}{Conclusão}
+\textbf{Aprender não superou uma regra bem ajustada quando o moderador age como a regra supõe;
+compensou quando ele age de outro jeito.}\par\vspace{0.1em}
+\small
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Aprender não supera uma regra simples que usa o catálogo.
+\item Pensar na fila ajuda pouco.
+\item Quando o moderador age de um jeito que a regra não prevê: o agente aprende com ele e passa
+a bloquear.
+\end{enumerate}\vspace{0.5em}
+\renewcommand{\arraystretch}{1.0}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.1cm}@{\hspace{0.25cm}}c@{\hspace{0.25cm}}>{\raggedright\arraybackslash}p{7.0cm}@{}}
+\textbf{Limitações} & & \textbf{Trabalhos futuros} \\
+um só moderador, simulado, sempre no mesmo ritmo & $\rightarrow$ &
+moderador com dados reais de revisão, ou uma equipe \\
+o catálogo foi ajustado nestas mensagens, então pode funcionar pior em mensagens novas & $\rightarrow$ & testar num canal que ficou de fora do treino \\
+3.500 mensagens de uma só comunidade, só 157 tóxicas (55 codificadas): cerca de 47 em cada teste & $\rightarrow$ & mais mensagens tóxicas, de outros canais e comunidades \\
+ & & pontos que reflitam as regras de cada canal, não só as da plataforma \\
+\end{tabular}
+\pergunta{O que isso significa para a moderação?}
+\end{frame}
+
+%% 16 -----------------------------------------------------------------
+\begin{frame}{Para discutir: o que isso significa para a moderação}
+\small
+\begin{itemize}\setlength{\itemsep}{0.7em}
+\item \textbf{O agente aprende com o moderador, e a regra não.} É a única vantagem que passa
+nos dois testes.
+\item \textbf{Essa mudança também é um sinal.} Ela indica que moderador e plataforma divergem.
+Usá-la como alerta (``este moderador tolera o que a regra proíbe'') é um trabalho futuro; o
+artigo não testou isso.
+\item \textbf{Mas exige cuidado.} O agente só percebe a divergência porque os pontos seguem a
+regra da plataforma. Se o moderador tolera o código de propósito, bloquear passa por cima de uma
+decisão humana. Quem define os pontos escolhe entre a norma da plataforma e a do canal (Wohn,
+2019; Li et al., 2023).
+\item \textbf{No resto, reter funciona, mas depende do moderador.} Com ele perfeito, quase tudo o
+que é removido é tóxico. Se ele erra ou revê pouco, mensagens normais passam a ser removidas.
+\end{itemize}
+\pergunta{Perguntas?}
+\end{frame}
+
+%% 17 -----------------------------------------------------------------
+\begin{frame}{Referências principais}
+\relax{\color{texto2}\footnotesize A lista completa está no artigo.}\par\vspace{0.2em}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{0.15em}
+\item Amaral, I. M. Detecção de toxicidade em linguagem codificada: um estudo de caso em uma
+comunidade gamer do YouTube. Monografia, UFOP, 2026.
+\item Avadhanula, V. et al. Bandits for online calibration: an application to content moderation
+on social media platforms. arXiv:2211.06516, 2022.
+\item Chow, C. K. On optimum recognition error and reject tradeoff. IEEE Trans. Inf. Theory, 1970.
+\item Gorwa, R.; Binns, R.; Katzenbach, C. Algorithmic content moderation: technical and
+political challenges in the automation of platform governance. Big Data \& Society, 2020.
+\item Li, N.; Cai, J.; Wohn, D. Y. Ignoring as a moderation strategy for volunteer moderators on
+Twitch. CHI EA, 2023.
+\item Lykouris, T.; Weng, W. Learning to defer in congested systems: the AI-human interplay.
+arXiv:2402.12237, 2024.
+\item Moon, J. et al. Analyzing norm violations in live-stream chat. EMNLP, 2023.
+\item Nadeau, C.; Bengio, Y. Inference for the generalization error. NIPS, 1999.
+\item Ottoni, A. L. C. et al. Tuning of reinforcement learning parameters applied to SOP using
+the Scott--Knott method. Soft Computing, 2020.
+\item Sutton, R. S.; Barto, A. G. Reinforcement Learning: An Introduction. 2.\,ed. MIT Press, 2018.
+\item Wohn, D. Y. Volunteer moderators in Twitch micro communities: how they get involved, the
+roles they play, and the emotional labor they experience. CHI, 2019.
+\end{itemize}
+\vspace{0.6em}
+{\color{texto2}\scriptsize Uso de inteligência artificial: o autor usou o Claude (Anthropic), por
+meio do Claude Code, no código, nas referências, no texto do artigo e nestes slides. Cada trecho
+foi aprovado pelo autor, que responde pelo conteúdo.}
+\end{frame}
+
+
+%% 19 -----------------------------------------------------------------
+\begin{frame}{Apoio. Como as diferenças foram testadas}
+\small
+\begin{itemize}\setlength{\itemsep}{0.4em}
+\item As comparações são pareadas: em cada repetição, os métodos enfrentam a mesma divisão e
+as mesmas mensagens.
+\item \textbf{Primeiro teste}: Wilcoxon pareado, com a correção de Holm para várias comparações
+($p < 0{,}05$).
+\item \textbf{Segundo teste, mais rigoroso}: $t$ corrigido de Nadeau e Bengio, que leva em conta
+que as 30 divisões reutilizam as mesmas mensagens.
+\item Cada comparação traz o intervalo de confiança de 95\% por reamostragem e o número de
+vitórias em 30.
+\item \textbf{Ranking}: análise de variância com a repetição como bloco e agrupamento de
+Scott--Knott em cada cenário (Ottoni et al., 2020); o grupo 1 é o de maior recompensa.
+\end{itemize}
+\end{frame}
+
+
+%% 21 -----------------------------------------------------------------
+\begin{frame}{Apoio. Grade fatorial de hiperparâmetros}
+\relax{\footnotesize 2 algoritmos $\times$ 5 taxas de aprendizado ($\alpha$) $\times$ 5 fatores de desconto ($\gamma$) $\times$ 3 taxas de exploração ($\varepsilon$) = 150 combinações, cada uma em 30 sementes, no cenário principal (Ottoni et al., 2020).\par}\vspace{0.9em}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l*{3}{>{\centering\arraybackslash}p{1.6cm}}>{\centering\arraybackslash}p{2.1cm}@{\hspace{2pt}}l@{}}
+\toprule
+Fator & Graus de liberdade & Força do efeito (F) & Chance de ser acaso (p) & Quanto explica da variação \\
+\midrule
+divisão das mensagens (semente) & 29 & 357 & $< 0{,}001$ & 61\% \\
+fator de desconto ($\gamma$) & 4 & 217 & $< 0{,}001$ & 5,1\% & \multirow{4}{*}{$\left.\rule{0pt}{2.3em}\right\}$\,\textbf{\shortstack[l]{cerca\\de 13\%}}} \\
+taxa de aprendizado $\times$ fator de desconto & 16 & 43 & $< 0{,}001$ & 4,0\% \\
+taxa de aprendizado ($\alpha$) & 4 & 76 & $< 0{,}001$ & 1,8\% \\
+taxa de exploração ($\varepsilon$) & 2 & 127 & $< 0{,}001$ & 1,5\% \\
+algoritmo (Q-learning ou SARSA) & 1 & 14 & $< 0{,}001$ & 0,1\% \\
+demais combinações (cada uma) & & & & menos de 1\% \\
+resíduo (o que nenhum fator explica) & 4.417 & & & 26\% \\
+\bottomrule
+\end{tabular}\par\vspace{0.9em}
+\raggedright
+{\footnotesize\color{texto2}\textbf{Colunas de apoio.} \textbf{Graus de liberdade}: número de níveis
+do fator menos um. \textbf{Força do efeito (F)}: quanto o fator muda o resultado, comparado ao que
+sobra no resíduo; quanto maior, mais claro o efeito. \textbf{Chance de ser acaso (p)}: chance de ver
+um efeito desse tamanho se o fator não importasse. Com 4.500 execuções, até efeitos pequenos ficam
+abaixo de 0,001; por isso a última coluna é a que importa.\par}
+
+\end{frame}
+
+%% 21 -----------------------------------------------------------------
+\begin{frame}{Apoio. Convergência no treino}
+\relax{\footnotesize Cenário principal: pontos perdidos por mensagem (a recompensa com o sinal trocado;
+quanto menor, melhor) ao longo dos 3.000 episódios de treino, média das 30 sementes. O eixo dos
+episódios está em escala logarítmica, para mostrar o início.\par}\vspace{0.4em}
+\centering
+\includegraphics[height=3.8cm]{curvas_treino_slides.pdf}\par\vspace{0.4em}
+\raggedright
+{\footnotesize\color{texto2}Os três se estabilizam por volta do episódio 300. A distância entre os
+agentes e o bandido, cerca de 1 ponto, é a mesma do teste. Os valores são do treino, que inclui as
+escolhas ao acaso da exploração ($\varepsilon = 0{,}1$). A regra de retenção não aprende, por isso não tem curva.\par}
+\end{frame}
+
+
+
+\end{document}

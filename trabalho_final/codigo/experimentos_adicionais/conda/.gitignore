@@ -1,0 +1,5 @@
+CONDA/
+conda_min.csv
+*.so
+smoke/
+__pycache__/

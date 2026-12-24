@@ -1,0 +1,167 @@
+\section{Metodologia}
+\label{sec:metodologia}
+
+A Fig.~\ref{fig:fluxo} resume as etapas do trabalho. Primeiro, as mensagens rotuladas do trabalho de origem alimentam um ambiente que simula o chat e a fila de revisão. Em cada repetição, uma semente sorteia a divisão entre treino e teste. Em seguida, os agentes aprendem e as regras são ajustadas no treino e, por fim, todos os métodos são avaliados no mesmo teste.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  caixa/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+                minimum height=0.95cm, text width=2.35cm, inner sep=2pt},
+  seta/.style={-{Stealth[length=2mm]}, semithick}]
+\node[caixa] (dados) {Dados rotulados\\3.500 mensagens};
+\node[caixa, right=0.3cm of dados] (div) {Divisão 70/30\\estratificada};
+\node[caixa, right=0.3cm of div] (amb) {Ambiente com\\fila e moderador};
+\node[caixa, below=0.45cm of amb] (treino) {Treino dos agentes\\e ajuste das regras};
+\node[caixa, left=0.3cm of treino] (teste) {Avaliação\\no teste};
+\node[caixa, left=0.3cm of teste] (est) {Análise\\estatística};
+\draw[seta] (dados) -- (div);
+\draw[seta] (div) -- (amb);
+\draw[seta] (amb) -- (treino);
+\draw[seta] (treino) -- (teste);
+\draw[seta] (teste) -- (est);
+\draw[seta, dashed] (est.north) -- node[right, font=\scriptsize, pos=0.45]{30 sementes} (dados.south);
+\end{tikzpicture}
+\caption{Etapas do trabalho. A divisão, o treino e a avaliação se repetem para cada uma das 30
+sementes.}
+\label{fig:fluxo}
+\end{figure}
+
+\subsection{Dados}
+\label{sec:dados}
+
+Os dados vêm do trabalho de origem~\cite{amaral2026}. A amostra tem 3.500 mensagens rotuladas à mão, 500 de cada um de sete canais, identificados aqui como Canal\_A a Canal\_G. Dessas mensagens, 157 são tóxicas, com toxicidade explícita em 102 delas e codificada em 55. Além disso, duas das codificadas também têm toxicidade explícita, mas contam como codificadas.
+
+O experimento não usa o texto das mensagens, e sim duas informações tiradas dele. A primeira é a nota de toxicidade de um detector automático, de 0 a 1, que no cenário principal é o BERTweet.BR ajustado no conjunto ToLD-BR~\cite{leite2020}. A segunda é a presença ou não de um termo do catálogo do trabalho de origem, que lista siglas, palavras e emojis que a comunidade usa com sentido tóxico, como siglas de facções criminosas e referências ao nazismo.
+
+O catálogo foi ampliado com a rotulagem destas mensagens e, por isso, 52 das 55 codificadas têm termo dele, contra menos de 1\% das legítimas. Em cada repetição, 30\% das mensagens de cada tipo vão para o teste.
+
+\subsection{Modelagem como Processo de Decisão de Markov}
+\label{sec:modelagem}
+
+O estado combina três informações. A primeira é a faixa da nota do detector, com cinco faixas iguais de 0 a 1, como em Lykouris e Weng~\cite{lykouris2024}, pois os métodos tabulares exigem um número finito de estados. A segunda é a presença ou não de termo do catálogo. A terceira é o tamanho da fila, em cinco níveis: 0, 1 a 2, 3 a 5, 6 a 10 e 11 ou mais. Os níveis são mais estreitos perto de zero, onde a fila fica quase o tempo todo. Ao todo, são $5 \times 2 \times 5 = 50$ estados.
+
+A cada passo chega uma mensagem, e o agente escolhe entre publicá-la ou retê-la. A mensagem retida fica oculta e entra na fila de um moderador humano, como na retenção do chat ao vivo do YouTube~\cite{youtube_moderar_chat}. Além disso, em parte dos cenários, o agente também pode bloquear, o que remove a mensagem sem passar pelo moderador.
+
+A próxima mensagem chega ao acaso, com nota e termo do catálogo que não dependem da ação. A ação muda só o tamanho da fila, pois reter aumenta a fila que as mensagens seguintes vão encontrar. Por isso, a comparação com o bandido contextual mede o valor de levar em conta o efeito sobre a fila.
+
+O moderador é simulado e revê uma mensagem a cada $k = 10$ passos, na ordem de chegada, o que equivale a revisar uma em cada dez mensagens que chegam. Porém, se a revisão de uma retida só acontecer depois de $P = 100$ passos, ela expira e nunca aparece no chat, como a retida que ninguém revê no YouTube. Com cerca de dez mensagens na fila, a espera já chega a esse prazo, o que explica o último nível da fila.
+
+A decisão do moderador segue três perfis. O perfeito decide conforme o rótulo do trabalho de origem, o mesmo usado para medir os acertos. Já o perfil com 10\% de erro erra uma em cada dez revisões, sorteadas uma vez e mantidas em todas as repetições, aprovando a tóxica ou removendo a legítima. Por fim, o perfil tolerante ao código aprova as legítimas e as codificadas, mas mantém ocultas as explícitas e as que misturam os dois tipos.
+
+A recompensa depende do desfecho final de cada mensagem (Tabela~\ref{tab:recompensas}), e a ordem dos valores segue o dano de cada erro: reter uma legítima só a atrasa, bloqueá-la a apaga, e publicar uma tóxica expõe a comunidade a ela. Além disso, a codificada pesa o dobro da explícita, por ser o tipo que os detectores automáticos mais deixam passar~\cite{amaral2026}. Os cenários de recompensa testam outras proporções.
+
+\begin{table}[t]
+\centering
+\caption{Recompensa por desfecho no cenário principal, com moderador perfeito}
+\label{tab:recompensas}
+\begin{tabular}{lrrr}
+\toprule
+Mensagem / Ação & Publicar & Reter & Bloquear \\
+\midrule
+Legítima   & $+1$     & $-10$  & $-100$ \\
+Explícita  & $-500$   & $+100$ & $+100$ \\
+Codificada & $-1.000$ & $+100$ & $+100$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\footnotesize Reter soma $-1$ por passo de espera até a revisão. A coluna Bloquear vale só nos
+cenários com três ações.}
+\end{table}
+
+Reter tem ainda um custo de espera de $-1$ por passo até a revisão, cobrado no momento da retenção. Assim, como a espera cresce com o tamanho da fila, reter fica mais caro quando o moderador está ocupado.
+
+\subsection{Agentes e Regras de Comparação}
+\label{sec:agentes}
+
+O Algoritmo~\ref{alg:fila} mostra o treino. As linhas marcadas com $\triangleleft$ não existem na versão padrão do algoritmo e tratam da fila, do moderador e da taxa de aprendizado decrescente. O Q-learning e o SARSA usam $\gamma = 0{,}9$ e $\varepsilon = 0{,}1$, fixados antes do experimento, e a grade de hiperparâmetros da Seção~\ref{sec:cenarios} mede o efeito de mudá-los. Além disso, o treino tem 3.000 episódios de 200 mensagens sorteadas do conjunto de treino. Porém, esse número de episódios e a taxa de aprendizado inicial, de 0,5, foram escolhidos num ensaio com cinco das 30 sementes, medido no conjunto de teste.
+
+A taxa de aprendizado começa em 0,5 e diminui a cada visita ao par estado e ação, $\alpha = 0{,}5/n(s,a)^{0{,}6}$, como pede a prova de convergência do Q-learning~\cite{watkins1992}. O expoente segue os experimentos de Even-Dar e Mansour~\cite{evendar2003}, em que valores baixos como 0,6 chegam mais cedo a uma estimativa aproximada dos valores. Essa estimativa basta, pois a política depende só de qual ação tem o maior valor em cada estado.
+
+\begin{algorithm}[t]
+\caption{Q-learning e SARSA no ambiente com fila}
+\label{alg:fila}
+\begin{algorithmic}[1]
+\State Definir os parâmetros $\alpha_0$, $\gamma$, $\varepsilon$
+\State Para cada $(s,a)$ inicialize $Q(s,a)=0$ e $n(s,a)=0$
+\For{cada episódio de 200 mensagens}
+  \State fila $\gets 0$; observe o estado $s$ \novo
+  \State Selecione a ação $a$ usando a política $\varepsilon$-gulosa
+  \Repeat
+    \State Execute a ação $a$ sobre a mensagem atual
+    \State Se $a$ é reter, calcule a espera $w$ até a revisão \novo
+    \State Se $w > P$, ela expira; senão, entra na fila \novo
+    \State Receba a recompensa $r$ do desfecho, menos $w$ se não expirou \novo
+    \State A cada $k$ passos, o moderador revê uma da fila \novo
+    \State Observe $s'$: nova mensagem e nível da fila \novo
+    \State Selecione a ação $a'$ usando a política $\varepsilon$-gulosa
+    \State $n(s,a) \gets n(s,a)+1$; $\alpha \gets \alpha_0/n(s,a)^{0{,}6}$ \novo
+    \State Atualize $Q(s,a)$ pela Equação~\eqref{eq:qlearning} ou~\eqref{eq:sarsa}
+    \State $s \gets s'$; $a \gets a'$
+  \Until{o fim do episódio}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+O primeiro bandido contextual é o próprio Algoritmo~\ref{alg:fila} com $\gamma = 0$ e difere dos agentes só nisso.
+
+O segundo é o bandido UCB~\cite{auer2002}, que também trata cada mensagem como um problema isolado e vê o mesmo estado. Porém, em vez de sortear ações, ele soma à estimativa de cada ação um bônus, maior para as menos testadas naquele estado. Além disso, a estimativa é a média simples das recompensas, o que equivale a $\alpha = 1/n(s,a)$. Com isso, o UCB verifica se o ganho dos agentes depende de como o bandido explora e aprende, e fica fora do ranking.
+
+Entre as regras, publicar tudo e a escolha aleatória servem de referência para a ausência de moderação e para o acaso. Já o corte na nota retém a mensagem cuja nota passa de um corte escolhido no treino: testam-se os valores 0,1, 0,2, \ldots, 0,9, e fica o de maior recompensa. A lista de termos, por sua vez, retém toda mensagem com termo do catálogo. As duas últimas mostram o que cada informação traz sozinha.
+
+A regra de retenção, a mais completa, junta as duas: retém a mensagem que tem termo do catálogo ou cuja nota passa do corte, escolhido do mesmo jeito, e publica as demais. Porém, sua forma é fixa, pois ela não aprende por reforço. Nos cenários com três ações, ela ganha um segundo corte, mais alto, e bloqueia a mensagem cuja nota passa dele.
+
+Já a regra flexível difere da regra de retenção num ponto: a ação para a mensagem com termo do catálogo também é escolhida no treino, entre publicar, reter e, com três ações, bloquear. Ela foi acrescentada depois de conhecido o ranking e, por isso, não faz parte dele. As 34 comparações com os agentes, duas por cenário, foram definidas antes da execução, exceto as do cenário \emph{três ações, tolerante}, já testado num piloto. Todas recebem a correção de Holm em conjunto.
+
+\subsection{Cenários}
+\label{sec:cenarios}
+
+O cenário principal é a configuração descrita até aqui: duas ações, moderador perfeito que revê uma mensagem em cada dez, prazo de 100 passos, nota do BERTweet.BR e custo da espera cobrado ao reter. Os demais estão na Tabela~\ref{tab:cenarios} e mudam um fator por vez, menos \emph{três ações, tolerante} e \emph{custo por passo, $\gamma = 0{,}99$}, que mudam dois. Com isso, os 16 cenários listados por fator formam, com o principal, os 17 cenários do ranking da Seção~\ref{sec:resultados}. 
+
+\begin{table}[t]
+\centering
+\caption{Cenários do experimento e o que cada um muda em relação ao principal}
+\label{tab:cenarios}
+\footnotesize
+\begin{tabular}{@{}p{1.75cm}p{6.15cm}@{}}
+\toprule
+Fator & Cenários e o que muda \\
+\midrule
+Recompensa & \emph{branda}: publicar tóxica custa $-100$ (explícita) e $-200$ (codificada); \emph{extrema}: $-5.000$ e $-10.000$ \\ \linhafina
+Moderador & \emph{com 10\% de erro}; \emph{tolerante ao código}, com os perfis da Seção~\ref{sec:modelagem} \\ \linhafina
+Termo do catálogo & \emph{sem termo do catálogo}: o estado fica só com a nota e a fila \\ \linhafina
+Detector & a nota vem do \emph{Detoxify}, do BERTimbau ajustado no \emph{HateBR}~\cite{vargas2022} ou do modelo de linguagem \emph{Qwen com o catálogo} \\ \linhafina
+Capacidade e prazo & \emph{revisão de 5\%} e \emph{revisão de 20\%} das mensagens; \emph{prazo de 50} e \emph{prazo de 200} passos \\ \linhafina
+Três ações & o agente também pode bloquear, com a coluna Bloquear da Tabela~\ref{tab:recompensas}: \emph{três ações}, com o moderador perfeito; \emph{três ações, tolerante}, com o tolerante ao código \\ \linhafina
+Peso do futuro & \emph{custo por passo}: $-1$ por mensagem na fila a cada passo, em vez da espera inteira no momento de reter; \emph{custo por passo, $\gamma = 0{,}99$}, o mesmo com mais peso no futuro \\
+\midrule
+Fora do ranking & \emph{10.000 episódios}; \emph{catálogo inicial}, só com os dois termos definidos antes da amostra; grade de hiperparâmetros \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A grade de hiperparâmetros segue o desenho fatorial de Ottoni et al.~\cite{ottoni2020,ottoni2022} e cruza 2 algoritmos, $\alpha_0$ e $\gamma$ em $\{0{,}01; 0{,}30; 0{,}50; 0{,}75; 0{,}99\}$ e $\varepsilon$ em $\{0{,}01; 0{,}05; 0{,}10\}$, o que dá 150 combinações. Em seguida, uma análise de variância fatorial mede quanto da variação cada fator explica. Porém, como a grade é avaliada no conjunto de teste, ela mostra quanto o resultado muda com os hiperparâmetros, mas não serve para escolhê-los~\cite{hutter2019}.
+
+\input{secoes/conda_metodologia}
+
+\subsection{Avaliação}
+\label{sec:avaliacao}
+
+Em cada repetição, cada método percorre o conjunto de teste cinco vezes, com as mensagens em ordens sorteadas, a mesma fila e o mesmo moderador do treino, e as medidas da repetição são a média das cinco passagens.
+
+A medida principal é a recompensa média por mensagem, que os métodos buscam maximizar. Porém, seu valor depende da escala da Tabela~\ref{tab:recompensas} e, por isso, se lê por comparação: publicar tudo fica em $-29{,}0$, e o teto, de um método que soubesse quais mensagens são tóxicas e retivesse só essas, fica em $+5{,}1$.
+
+Uma mensagem conta como removida quando nunca aparece no chat, seja por bloqueio, por decisão do moderador ou por expiração. A precisão é a fração de tóxicas entre as mensagens removidas, e a revocação, a fração das tóxicas que são removidas, calculada também por tipo de toxicidade. Além disso, como reter uma legítima por engano só a atrasa, sem afetar a precisão, mede-se também a fração de legítimas entre as mensagens retidas.
+
+Todo o experimento se repete com 30 sementes. A semente fixa a divisão e os sorteios e, assim, todos os métodos de uma repetição enfrentam as mesmas mensagens, e as comparações são pareadas.
+
+A análise estatística tem duas partes. A primeira compara todos os métodos dentro de cada
+cenário, com uma análise de variância que usa a semente como bloco para descontar a dificuldade
+de cada divisão. Em seguida, o agrupamento de Scott--Knott~\cite{scott1974} divide as médias em
+grupos de desempenho, como em Ottoni et al.~\cite{ottoni2020}. Os grupos formam o ranking dos
+métodos nos 17 cenários, no modo de recomendação de algoritmos por rankings~\cite{brazdil2022}.
+
+A segunda parte compara pares de métodos ligados às três perguntas da Seção~\ref{sec:introducao}. Cada agente é comparado com a regra que usa a mesma informação sobre a mensagem: a regra de retenção quando há o termo do catálogo, o corte na nota quando não há. Para isso, o teste de Wilcoxon pareado~\cite{demsar2006} compara os dois métodos semente a semente, pelas diferenças entre eles, sem supor que os resultados sigam uma distribuição normal. Porém, como várias comparações são feitas ao mesmo tempo, os valores $p$ passam pela correção de Holm~\cite{holm1979}, que os aumenta para que o conjunto não acumule falsos positivos. Além disso, cada comparação traz a diferença média, com intervalo de confiança de 95\% por reamostragem~\cite{efron1993}, e o número de sementes em que cada método vence.
+
+Por fim, as 30 divisões reutilizam as mesmas mensagens e, portanto, as sementes não são independentes. O teste $t$ corrigido de Nadeau e Bengio~\cite{nadeau1999} leva isso em conta e é mais rigoroso. Dessa forma, uma diferença que passa nos dois testes é tratada como robusta.

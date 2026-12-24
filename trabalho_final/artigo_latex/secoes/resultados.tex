@@ -1,0 +1,159 @@
+\section{Resultados}
+\label{sec:resultados}
+
+As diferenças são de recompensa média por mensagem nas 30 sementes: a do agente menos a do outro método. Por isso, um valor positivo indica vantagem do agente. Entre colchetes vem o intervalo de
+confiança de 95\%, seguido de em quantas das 30 sementes o agente vence. Uma diferença passa no
+primeiro teste quando o teste de Wilcoxon, com a correção de Holm, tem $p < 0{,}05$, e passa nos
+dois quando o teste $t$ corrigido também tem.
+
+\begin{table}[t]
+\centering
+\caption{Métodos, da informação mais simples à mais completa. O corte na nota usa só a nota; a
+lista de termos, só o termo do catálogo; a regra de retenção, os dois; os métodos que aprendem
+veem também a fila. Recompensa e codificadas removidas no cenário principal, média de 30
+sementes; as duas últimas colunas vêm do ranking dos 17 cenários (Seção~\ref{sec:res-ranking})}
+\label{tab:principal}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Método & Recompensa & Codificadas & Posição & Grupo 1 \\
+ & por mensagem & removidas & média & (de 17) \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Sem aprendizado}} \\
+Publicar tudo          & $-29{,}0$ & 0\%  & 6,03 & 0  \\
+Aleatória              & $-60{,}7$ & 52\% & 6,94 & 0  \\
+Corte na nota          & $-23{,}9$ & 2\%  & 4,59 & 2  \\
+Lista de termos        & $-13{,}4$ & 94\% & --   & -- \\
+Regra de retenção      & $-9{,}0$  & 96\% & 1,91 & 13 \\ \linhafina
+\multicolumn{5}{@{}l}{\emph{Com aprendizado}} \\
+Bandido ($\gamma = 0$) & $-10{,}4$ & 97\% & 3,82 & 3  \\
+Q-learning             & $-9{,}3$  & 97\% & 2,59 & 10 \\
+SARSA                  & $-9{,}1$  & 97\% & 2,12 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Aprender Vale Mais que uma Regra Simples?}
+\label{sec:res-acaso}
+
+Não, no cenário principal. Com a mesma informação sobre a mensagem, a regra de retenção tem recompensa de $-9{,}0$ por
+mensagem, e os agentes, de $-9{,}1$ no SARSA e $-9{,}3$ no Q-learning (Tabela~\ref{tab:principal}), ou seja, a diferença fica abaixo de 0,5. Para o SARSA, ela é de $-0{,}1$ [$-0{,}4$; $0{,}2$], com 8 vitórias, e não passa em nenhum teste. Já para o Q-learning, é de
+$-0{,}4$ [$-0{,}8$; $0{,}1$], com 7 vitórias, e passa só no primeiro.
+
+Além disso, sem o termo do catálogo, a regra de retenção se reduz ao corte na nota, e os agentes ficam abaixo
+dela. O Q-learning perde por $-1{,}8$ [$-2{,}1$; $-1{,}5$], com uma vitória só, e a diferença passa nos dois testes. Já o SARSA perde por $-1{,}2$ [$-1{,}7$; $-0{,}8$], com 7 vitórias, e a diferença
+passa só no primeiro.
+
+Agentes e bandido retêm cerca de 10\% do fluxo, perto da capacidade do moderador, que revê uma mensagem a cada dez. Dessa forma, eles removem só um terço das explícitas, mas no cenário
+\emph{revisão de 20\%} a fração sobe para cerca de metade.
+
+\subsection{Levar a Fila em Conta Ajuda?}
+\label{sec:res-principal}
+
+Pouco. A comparação que isola essa pergunta é entre cada agente e o bandido, que é o mesmo
+Algoritmo~\ref{alg:fila} com $\gamma = 0$, e foi feita em seis cenários: o principal, os
+dois de capacidade de revisão, o de mais episódios e os dois de custo por passo.
+
+Em todos eles, os dois agentes têm média maior que a do bandido, e a diferença passa no primeiro teste.
+Esse ganho é pequeno: em cinco cenários, fica entre 0,3 e 1,2. No principal, o do Q-learning é
+de $1{,}0$ [$0{,}7$; $1{,}3$], com 25 vitórias.
+
+Porém, o ganho cresce quando a espera é cobrada a cada passo e o futuro pesa mais. No \emph{custo por
+passo, $\gamma = 0{,}99$}, o Q-learning fica $4{,}3$ [$3{,}8$; $4{,}9$] acima do bandido, com vitória
+nas 30 sementes. Dessas diferenças, é a única que passa nos dois testes.
+
+Além disso, no cenário principal, o ganho desaparece contra o bandido UCB, que também ignora o efeito da
+retenção sobre a fila. O Q-learning fica a $-0{,}2$ [$-0{,}4$; $0{,}0$] dele, com 2 vitórias, e a diferença do SARSA é ainda menor, sendo que as duas não passam em nenhum teste. Uma explicação
+possível é que parte do ganho sobre o bandido com $\gamma = 0$ venha da forma de explorar e da taxa
+de aprendizado.
+
+Assim, a vantagem sobre o UCB só aparece quando a espera é cobrada a cada passo. Com $\gamma = 0{,}99$, a do
+Q-learning é de $4{,}2$ [$3{,}6$; $4{,}7$], com vitória nas 30 sementes, e passa nos dois testes.
+
+A Fig.~\ref{fig:curva} mostra o treino no cenário principal, pela perda por mensagem, que é a
+recompensa com o sinal trocado. Com a tabela $Q$ zerada, os três métodos começam publicando e
+partem de perto de 30, a perda de publicar tudo. Em seguida, os três se estabilizam por volta do episódio
+300, e os agentes ficam cerca de 1 ponto abaixo do bandido até o fim. Porém, a curva inclui as escolhas ao acaso da exploração e, por isso, fica acima da perda medida no teste.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\columnwidth]{curva_treino.pdf}
+\caption{Perda por mensagem no treino do cenário principal, média das 30 sementes, com média
+móvel de até 50 episódios. O eixo dos episódios está em escala logarítmica, para mostrar o
+início. Quanto menor, melhor}
+\label{fig:curva}
+\end{figure}
+
+Mesmo assim, a regra de retenção tem média maior que a dos dois agentes em cinco dos seis
+cenários. A maior diferença aparece no \emph{custo por passo}: o Q-learning fica a $-4{,}6$
+[$-5{,}3$; $-4{,}0$] da regra, sem nenhuma vitória, e a diferença passa nos dois testes. Já no sexto, \emph{10.000 episódios}, a diferença é de $0{,}0$ [$-0{,}3$; $0{,}3$], com 10 vitórias.
+
+A política aprendida mostra como os agentes usam a fila. Uma mensagem sem termo do catálogo e com
+nota 0,3 chega com a fila vazia: na maioria das sementes, o bandido a retém, e os agentes a publicam. Com a fila vazia, os
+agentes só retêm a partir da nota 0,4, e o bandido, a partir de 0,2. Porém, os dois sobem esse corte à medida que a fila enche, e ambos retêm a partir de 0,6 com 3 a 5 mensagens na fila. Com isso, ao reter menos agora, os agentes deixam o moderador livre para as mensagens seguintes, e a espera média cai de 30
+passos no bandido para cerca de 20 nos agentes.
+
+\subsection{Quando o Aprendizado Supera a Melhor Regra?}
+\label{sec:res-ranking}
+
+Quando a forma da regra não prevê o comportamento do moderador. No cenário \emph{três ações,
+tolerante}, o moderador aprova as codificadas. Porém, a regra continua a reter as mensagens com termo do catálogo, que o moderador publica, e bloqueia só pela nota, que quase não separa as codificadas. Assim, reter uma codificada leva à publicação e à penalidade, enquanto bloquear a evita. A tabela $Q$ registra
+essa diferença no estado com termo do catálogo: os agentes e o bandido aprendem a bloquear e removem
+93\% das codificadas, contra 1,5\% da regra.
+
+O Q-learning fica $15{,}4$ [$15{,}0$; $15{,}8$] acima da regra, com vitória nas 30 sementes, e a
+diferença passa nos dois testes. Além disso, o bandido, que ignora o efeito da retenção sobre a fila, também vence a regra nas 30 sementes. Portanto, o ganho vem de aprender com as decisões do moderador. É a única vantagem dos
+agentes sobre a regra de retenção que passa nos dois testes nos 17 cenários.
+
+Porém, a regra flexível elimina essa vantagem, pois no treino ela escolhe bloquear as mensagens com termo
+do catálogo nas 30 sementes, e sua recompensa chega a $-9{,}0$. O Q-learning fica a $-0{,}4$
+[$-0{,}7$; $-0{,}2$] dela, com 11 vitórias, e a diferença não passa em nenhum teste. 
+
+Na maioria dos cenários, 14 dos 17, a regra flexível escolhe reter e coincide com a de retenção. Além disso, nos 17 cenários, as vantagens dos agentes sobre ela não passam no teste mais rigoroso.
+
+No conjunto dos 17 cenários, a regra lidera. Em cada cenário, o agrupamento de Scott--Knott separa
+os métodos em grupos de desempenho, e o grupo 1 é o de maior recompensa. A regra de retenção tem a
+melhor posição média e fica no grupo 1 em 13 cenários. O SARSA e o Q-learning vêm em seguida, com 10
+cada (Tabela~\ref{tab:principal}).
+
+Fora o cenário \emph{três ações, tolerante}, os agentes têm média maior que a da regra em quatro
+cenários, e nenhuma dessas diferenças passa no teste mais rigoroso. Em três deles, a vantagem
+fica entre 0,3 e 0,6. Já na \emph{extrema}, o Q-learning fica $3{,}8$ [$1{,}6$; $6{,}4$]
+acima, mas vence em só 12 sementes, e a diferença não passa no primeiro teste.
+
+\input{secoes/conda_resultados}
+
+\subsection{O que Pesa nos Resultados}
+\label{sec:res-grade}
+
+A informação pesa mais que o método. O corte na nota fica 5 pontos acima de publicar tudo, e somar o termo do catálogo à nota vale
+mais 15. Porém, aprender não acrescenta a isso. 
+
+\begin{table}[t]
+\centering
+\caption{Análise de variância da grade de 150 combinações de hiperparâmetros no cenário principal.
+Todos os fatores têm $p < 0{,}001$. As interações omitidas explicam menos de 1\% cada}
+\label{tab:anova}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fator & Graus de & $F$ & Variação \\
+ & liberdade & & explicada \\
+\midrule
+semente (divisão das mensagens) & 29 & 357 & 61\% \\
+fator de desconto ($\gamma$) & 4 & 217 & 5,1\% \\
+taxa de aprendizado $\times$ desconto & 16 & 43 & 4,0\% \\
+taxa de aprendizado ($\alpha_0$) & 4 & 76 & 1,8\% \\
+taxa de exploração ($\varepsilon$) & 2 & 127 & 1,5\% \\
+algoritmo (Q-learning ou SARSA) & 1 & 14 & 0,1\% \\
+resíduo & 4.417 & & 26\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A divisão sorteada também pesa mais que a escolha entre Q-learning e SARSA e dos seus parâmetros
+(Tabela~\ref{tab:anova}). Na grade, a semente explica 61\% da variação da recompensa, e os
+hiperparâmetros, juntos, cerca de 13\%. Já o algoritmo explica 0,1\%, ou seja, o Q-learning e o SARSA chegam
+a resultados parecidos. 

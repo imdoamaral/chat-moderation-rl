@@ -1,0 +1,39 @@
+\section{Introdução}
+\label{sec:introducao}
+
+No chat ao vivo de uma transmissão, as mensagens são curtas e cada uma fica visível por pouco tempo~\cite{moon2023}. Além disso, em canais pequenos da Twitch, a moderação desse chat depende de voluntários não pagos~\cite{wohn2019}. Nesse cenário, o YouTube e a Twitch podem reter a mensagem suspeita até que um moderador decida o que fazer com ela: no YouTube, a mensagem retida fica oculta até o moderador mostrá-la~\cite{youtube_moderar_chat}, e na Twitch, o AutoMod a coloca numa fila em que o moderador a aprova ou a nega~\cite{shukla2025}.
+
+Porém, a detecção automática tem mais dificuldade com mensagens tóxicas codificadas, em que um termo de aparência inocente ganha, por acordo dentro da comunidade, uma conotação nociva~\cite{amaral2026}. No caso estudado por Magu et al.~\cite{magu2017}, por exemplo, grupos racistas trocaram os nomes das comunidades atacadas por palavras comuns para escapar da detecção automática. Já numa auditoria do AutoMod, Shukla et al.~\cite{shukla2025} concluíram que ele depende de insultos explícitos, pois barrou 6\% e 7\% das mensagens de ódio nos dois conjuntos de ódio implícito testados.
+
+Um trabalho de conclusão de curso, aqui chamado de trabalho de origem, mediu esse problema no chat ao vivo de uma comunidade de jogos do YouTube brasileiro e também reuniu num catálogo os termos tóxicos codificados dessa comunidade~\cite{amaral2026}. Sem o catálogo e sem exemplos na instrução, os detectores testados classificaram como tóxicas de 48\% a 90\% das mensagens explícitas, mas nas codificadas a faixa foi de 1,9\% a 43\%, sem contar um detector que classificou como tóxica quase metade da amostra. Já com o catálogo na instrução, três modelos de linguagem passaram a classificar como tóxicas de 96\% a 98\% das codificadas.
+
+Por outro lado, a precisão, que é a fração de tóxicas entre as mensagens classificadas como tóxicas, ficou entre 0,07 e 0,25 nas configurações testadas~\cite{amaral2026}. Ou seja, a maior parte do que os detectores classificam como tóxico é legítimo, e remover essas mensagens automaticamente apagaria mais legítimas do que tóxicas. Esse é o bloqueio excessivo que Gorwa et al.~\cite{gorwa2020} apontam como risco da moderação automática.
+
+Com a retenção, o erro do detector deixa de apagar a mensagem legítima: ela espera na fila, e o moderador pode liberá-la~\cite{youtube_moderar_chat}, de modo que a remoção indevida se transforma em atraso. Porém, esse atraso depende da capacidade do moderador, pois cada mensagem retida ocupa a fila e adia a revisão das que chegam depois, e a retida que ninguém revê continua oculta~\cite{youtube_moderar_chat}. Dessa forma, escolher o que reter passa a ser uma decisão sequencial, em que a escolha de agora muda a fila que as mensagens seguintes vão encontrar. É o tipo de problema que o aprendizado por reforço trata~\cite{sutton2018}.
+
+Na literatura, a opção de rejeitar, de Chow~\cite{chow1970}, permite ao classificador se abster quando está incerto e repassar o caso a um humano, e os trabalhos de aprender a delegar estendem essa ideia e levam em conta quem recebe o caso~\cite{madras2018,mozannar2020}. Porém, Lykouris e Weng~\cite{lykouris2024} observam que esses trabalhos supõem custo fixo para delegar e resposta imediata do humano. Assim, eles retiram essa suposição com uma fila de revisão, e Saketos et al.~\cite{saketos2026} fazem o mesmo num modelo de linguagem que delega perguntas a especialistas com capacidade limitada.
+
+Entre os trabalhos citados, o de Lykouris e Weng é o mais próximo deste, pois também trata de moderação de conteúdo. Eles propõem um modelo em que a revisão humana tem capacidade limitada e um algoritmo de aprendizado com garantia teórica, que decide o que remover direto e o que mandar à revisão. Nos experimentos, eles usam comentários da Wikipédia e da plataforma Civil Comments, com as notas de toxicidade do Detoxify, de 0 a 1, divididas em cinco faixas, e o algoritmo comete mais de 10\% menos erros de classificação que uma heurística de limite fixo. Este trabalho também usa cinco faixas da nota e regras de limite fixo como comparação, porém com outros métodos, o Q-learning e o SARSA, de uso geral, e com mensagens do chat ao vivo em português, com linguagem codificada.
+
+Além disso, na moderação em escala, Avadhanula et al.~\cite{avadhanula2022} usam um bandido contextual para ajustar a nota que ordena a revisão humana na Meta, e Morrier et al.~\cite{morrier2025} usam outro para escolher de quais jogadores monitorar o chat de voz numa partida. No bandido contextual, a escolha de agora não muda as situações seguintes~\cite{li2010,sutton2018}. Com a fila, porém, reter agora atrasa as revisões seguintes, efeito que o bandido não leva em conta.
+
+Dessa forma, este trabalho verifica quando o aprendizado por reforço compensa nesse cenário de moderação, em que as mensagens retidas esperam por um moderador com capacidade limitada. Para isso, dois agentes, um de Q-learning e um de SARSA, aprendem num ambiente que simula a fila e o moderador, alimentado pelas mensagens rotuladas do trabalho de origem. Eles são comparados com regras e com dois bandidos contextuais, que também aprendem, mas ignoram o efeito de cada retenção sobre as mensagens seguintes. Além disso, enquanto o trabalho de origem avaliou o detector isolado, este avalia o sistema de moderação ao longo do fluxo.
+
+Três perguntas guiam a comparação. Aprender vale mais que uma regra simples? Levar a fila em conta ajuda? Quando o aprendizado supera a melhor regra? Na primeira e na terceira, os agentes são comparados com a regra que usa a mesma informação sobre a mensagem, e na segunda, com os bandidos.
+
+As contribuições são três:
+\begin{itemize}
+\item um ambiente que simula a retenção no chat ao vivo, com fila, prazo e moderador de
+capacidade limitada, em três perfis de comportamento, alimentado por mensagens reais com
+linguagem codificada;
+\item a comparação do Q-learning e do SARSA com regras e com bandidos contextuais, em 17 cenários com 30 sementes, e a sua repetição com mensagens de outro chat, o de um jogo em inglês;
+\item a indicação dos casos, nesse ambiente, em que aprender supera uma regra fixa com a
+mesma informação sobre a mensagem, e dos casos em que não supera.
+\end{itemize}
+
+Com a mesma informação sobre a mensagem e um moderador que não erra, os agentes não superam uma regra simples, que retém pela nota e pela presença de um termo do catálogo. Levar a fila em conta rende um ganho pequeno, que depende do bandido usado na comparação. Nos dados do trabalho de origem, a única vantagem dos agentes sobre essa regra confirmada pelos dois testes estatísticos aparece quando o moderador aprova as tóxicas codificadas e os agentes aprendem a bloqueá-las, mas a vantagem some se a regra também puder escolher o bloqueio no treino. Já nas mensagens do chat do jogo, os agentes também não superam a regra.
+
+A Seção~\ref{sec:fundamentacao} apresenta os conceitos usados, e a
+Seção~\ref{sec:metodologia}, os dados, o ambiente e a avaliação. As
+Seções~\ref{sec:resultados}, \ref{sec:discussao} e~\ref{sec:conclusao} trazem os resultados, a
+discussão e a conclusão.

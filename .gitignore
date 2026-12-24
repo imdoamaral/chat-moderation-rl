@@ -1,0 +1,33 @@
+# Material de terceiros e dados sensíveis
+# Arquivos do TCC que geram dados_experimento.csv: têm textos de mensagens
+trabalho_final/dados/privado/
+slides_de_aula/
+plano_de_ensino/
+trabalho_final/referencias/pdf/
+trabalho_final/referencias/txt/
+trabalho_final/*.pdf
+
+# Resultados (refeitos por experimento.py e analise.py)
+trabalho_final/resultados/
+
+# Arquivos gerados
+__pycache__/
+*.pyc
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+# auxiliares do Beamer
+*.nav
+*.snm
+*.toc
+*.vrb
+
+# PDFs de trabalho do artigo e dos slides (a versão entregue fica na raiz do
+# repositório, em artigo.pdf e slides.pdf)
+trabalho_final/artigo_latex/artigo.pdf
+trabalho_final/slides_latex/slides.pdf
