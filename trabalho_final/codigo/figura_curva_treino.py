@@ -20,6 +20,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from ambiente import Config
+
 RAIZ = Path(__file__).resolve().parent.parent
 CURVAS = RAIZ / "resultados" / "curvas.npz"
 FIG = RAIZ / "artigo_latex" / "figuras"
@@ -30,7 +32,7 @@ COR = {"q_learning": "#257de0", "sarsa": "#f47230", "q_learning_g0": "#00b894"}
 NOMES = {"q_learning": "Q-learning", "sarsa": "SARSA", "q_learning_g0": "Bandido (γ = 0)"}
 TEXTO, TEXTO2, GRADE = "#191919", "#666666", "#e6e6e6"
 JANELA = 50
-MSG_POR_EPISODIO = 200
+MSG_POR_EPISODIO = Config.tam_episodio
 
 
 def curva_suavizada(bruta):

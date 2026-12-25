@@ -9,9 +9,10 @@ precisa ser anterior à versão 2. Rodar a partir desta pasta.
 | `ambiente.py` | Estado, ações, esquemas de recompensa, fila e revisor simulado; simulação do fluxo de teste e medidas |
 | `agentes.py` | Q-learning, SARSA, três bandidos contextuais (ε-guloso com γ = 0, UCB, sem fila) e regras de comparação (limite, retenção, lista, aleatória, publicar tudo) |
 | `experimento.py` | Roda as 110 configurações × 30 sementes em paralelo |
-| `estatistica.py` | Análise de variância (em blocos e fatorial), Scott–Knott, Wilcoxon exato, Holm, IC por reamostragem e t corrigido (`python estatistica.py` confere com valores conhecidos) |
+| `estatistica.py` | Análise de variância (em blocos e fatorial), Scott–Knott, Wilcoxon exato, Holm, IC por reamostragem e t corrigido |
 | `analise.py` | Tabelas, testes e figuras |
 | `figura_curva_treino.py` | Curva de treino do artigo (`../artigo_latex/figuras/`) e dos slides (`../slides_latex/`) |
+| `test_ambiente.py`, `test_estatistica.py` | Testes automáticos: `python -m unittest` (poucos segundos, sem a base nem `resultados/`) |
 | `teste_episodios.py` | Teste usado para escolher a taxa de aprendizado e o número de episódios |
 | `experimentos_adicionais/` | Regra flexível e repetição no conjunto CONDA (ver o `LEIA-ME.md` da pasta) |
 

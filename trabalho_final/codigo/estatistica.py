@@ -171,27 +171,3 @@ def scott_knott(M: np.ndarray, alfa: float = 0.05, maior_melhor: bool = True) ->
     for g, idx in enumerate(dividir(ordem)):
         grupos[idx] = g
     return grupos
-
-
-if __name__ == "__main__":
-    import pandas as pd
-    # Conferências com valores conhecidos.
-    rng = np.random.default_rng(1)
-    x, y = rng.normal(0, 1, 20), rng.normal(0.3, 1, 20)
-    print(f"Wilcoxon exato: nosso {wilcoxon_exato(x, y)[0]:.6f}  "
-          f"scipy {stats.wilcoxon(x, y, method='exact').pvalue:.6f}")
-    print("Holm:", holm([0.01, 0.04, 0.03, 0.005]), "(esperado 0.03 0.06 0.06 0.02)")
-    M = np.random.default_rng(1).normal(0, 1, (30, 5)) + np.array([10, 10, 5, 0, 0.1])
-    print("Scott-Knott:", scott_knott(M), "(esperado [0 0 1 2 2])")
-    # Análise de variância em blocos = de dois fatores sem interação; confere com a
-    # fatorial (método + semente) na mesma tabela.
-    df = pd.DataFrame([(s, m, M[s, m]) for s in range(30) for m in range(5)],
-                      columns=["semente", "metodo", "y"])
-    a1 = anova_blocos(M)
-    a2 = anova_fatorial(df, "y", ["metodo"], "semente")
-    print(f"ANOVA em blocos F={a1['F']:.4f}; fatorial F={a2.F.iloc[0]:.4f} (devem coincidir)")
-    # Fatorial 2 × 3 balanceado: as frações da variação somam 1.
-    df2 = pd.DataFrame([(a, b, s, a + 0.5 * b + rng.normal()) for a in range(2)
-                        for b in range(3) for s in range(10)], columns=["A", "B", "s", "y"])
-    t = anova_fatorial(df2, "y", ["A", "B"], "s")
-    print("Soma das frações:", round(t.fracao_variacao.sum(), 10))

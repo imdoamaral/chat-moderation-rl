@@ -11,6 +11,8 @@ O artigo relata o experimento 8b. O experimento 8 veio antes e não aparece no a
 
 ## Como rodar
 
+`base.py` faz a ponte com `sim.c`; `comum8.py` tem o que os experimentos 8 e 8b compartilham; `comparacao.py`, os testes pareados.
+
 Os dados não estão aqui, porque o repositório do CONDA não informa licença. Baixe de https://github.com/usydnlp/CONDA e cite Weld et al. (2021).
 
     git clone https://github.com/usydnlp/CONDA

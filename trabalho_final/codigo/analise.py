@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from ambiente import N_FAIXAS, RAIZ, carregar_dados, dividir
+from ambiente import ESQUEMAS, N_FAIXAS, RAIZ, Config, carregar_dados, dividir
 from estatistica import (anova_blocos, anova_fatorial, holm, ic_bootstrap, scott_knott,
                          t_corrigido, wilcoxon_exato)
 
@@ -34,7 +34,7 @@ COR = {"q_learning": "#257de0", "sarsa": "#f47230", "q_learning_g0": "#00b894",
 TEXTO, TEXTO2, GRADE = "#191919", "#666666", "#e6e6e6"
 ACOES = ["publicar", "reter", "bloquear"]   # no modelo principal só as duas primeiras
 COR_ACAO = ["#257de0", "#f2a600", "#ec4647"]
-FRAC_TESTE = 0.3
+FRAC_TESTE = Config.frac_teste
 
 MEDIDAS = {
     "f1": "F1", "precisao": "Precisão", "rev_explicita": "Rev. explícita",
@@ -159,19 +159,20 @@ def remocao_automatica(nota: str, corte: float = 0.5, n_sementes: int = 30) -> p
     """Referência sem fila nem moderador: bloqueia o que o detector marca (nota >= corte).
 
     Usa a mesma divisão das sementes do experimento (rng = default_rng(semente)) e a
-    coluna Bloquear do esquema principal: legítima bloqueada -100, tóxica bloqueada +100,
-    legítima publicada +1, explícita publicada -500, codificada publicada -1000.
+    coluna Bloquear do esquema principal (ESQUEMAS em ambiente.py).
     """
+    esq = ESQUEMAS[Config.esquema]
     dados = carregar_dados()
     linhas = []
     for s in range(n_sementes):
-        _, te = dividir(dados, 0.3, np.random.default_rng(s))
+        _, te = dividir(dados, FRAC_TESTE, np.random.default_rng(s))
         blq = (te[nota] >= corte).to_numpy()
         tox = te.toxica.to_numpy() == 1
         exp_ = te.explicita.to_numpy() == 1
         cod = te.codificada.to_numpy() == 1
-        r = np.where(blq, np.where(tox, 100, -100),
-                     np.where(cod, -1000, np.where(exp_, -500, 1)))
+        r = np.where(blq, np.where(tox, esq["rem_tox"], esq["blq_leg"]),
+                     np.where(cod, esq["pub_cod"],
+                              np.where(exp_, esq["pub_exp"], esq["pub_leg"])))
         linhas.append({"semente": s,
                        "precisao": (blq & tox).sum() / max(blq.sum(), 1),
                        "rev_explicita": (blq & exp_).sum() / exp_.sum(),
@@ -242,7 +243,7 @@ def fig_curvas(curvas):
         chave = f"principal__{met}"
         if chave not in curvas:
             continue
-        c = curvas[chave] / 200                       # sementes × episódios
+        c = curvas[chave] / Config.tam_episodio       # sementes × episódios
         suav = np.array([np.convolve(l, nucleo, mode="valid") for l in c])
         m = suav.mean(axis=0)
         meia = 1.96 * suav.std(axis=0, ddof=1) / np.sqrt(len(suav))
@@ -581,6 +582,14 @@ def fig_grade(t: pd.DataFrame):
 
 
 # ---------------------------------------------------------------- principal
+def carregar_configuracoes(sufixo: str) -> pd.DataFrame:
+    """Configurações rodadas, indexadas pelo nome; a rodada complementar substitui as que refez."""
+    cfgs = pd.read_csv(RES / f"configuracoes{sufixo}.csv")
+    if not sufixo and (RES / "configuracoes_complemento.csv").exists():
+        cfgs = pd.concat([cfgs, pd.read_csv(RES / "configuracoes_complemento.csv")])
+    return cfgs.drop_duplicates("nome", keep="last").set_index("nome")
+
+
 def main(sufixo: str = ""):
     d = pd.read_csv(RES / f"resultados_brutos{sufixo}.csv")
     comp = RES / "resultados_brutos_complemento.csv"
@@ -639,11 +648,8 @@ def main(sufixo: str = ""):
 
     # 2d) Comparações citadas no artigo e legítimas retidas
     tabela_comparacoes(cmp)
-    cfgs_todas = pd.read_csv(RES / f"configuracoes{sufixo}.csv")
-    if not sufixo and (RES / "configuracoes_complemento.csv").exists():
-        cfgs_todas = pd.concat([cfgs_todas, pd.read_csv(RES / "configuracoes_complemento.csv")])
-    cfgs_todas = cfgs_todas.drop_duplicates("nome", keep="last").set_index("nome")
-    lr = legitimas_retidas(d, cfgs_todas)
+    cfgs = carregar_configuracoes(sufixo)
+    lr = legitimas_retidas(d, cfgs)
     salvar_tabela(lr.round(4), "tabela_legitimas_retidas",
                   "Legítimas retidas: fração das legítimas que vai à fila, fração das retidas "
                   "que é legítima e espera média (moderador perfeito, expirada oculta)")
@@ -696,10 +702,6 @@ def main(sufixo: str = ""):
                   "Análises de sensibilidade (médias de 30 sementes)")
 
     # 4b) Recomendação por rankings (metaaprendizado) e experimento fatorial
-    cfgs = pd.read_csv(RES / f"configuracoes{sufixo}.csv")
-    if not sufixo and (RES / "configuracoes_complemento.csv").exists():
-        cfgs = pd.concat([cfgs, pd.read_csv(RES / "configuracoes_complemento.csv")])
-    cfgs = cfgs.drop_duplicates("nome", keep="last").set_index("nome")
     tab, P, G, geral = ranking_cenarios(d, cfgs)
     salvar_tabela(tab.drop(columns="_topo"), "tabela_ranking_cenarios",
                   "Melhor método e grupo 1 de Scott–Knott em cada cenário (recompensa)")
