@@ -1,3 +1,6 @@
+> [!NOTE]
+> The paper, slides, code and notes are in Portuguese.
+
 # Live chat moderation with reinforcement learning
 
 [Português](README.pt-BR.md)
