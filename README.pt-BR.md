@@ -1,6 +1,6 @@
 # Moderação de chat ao vivo com aprendizado por reforço
 
-[English](README.md)
+[English](README.md) | **Português**
 
 Trabalho final da disciplina de Aprendizado por Reforço (PPGCC/UFOP): moderação de chat com Q-learning e SARSA.
 

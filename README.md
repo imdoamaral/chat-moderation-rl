@@ -3,7 +3,7 @@
 
 # Live chat moderation with reinforcement learning
 
-[Português](README.pt-BR.md)
+**English** | [Português](README.pt-BR.md)
 
 Final project for the Reinforcement Learning course (PPGCC/UFOP): chat moderation with Q-learning and SARSA.
 
