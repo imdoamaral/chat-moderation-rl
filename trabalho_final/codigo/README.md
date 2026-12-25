@@ -5,7 +5,7 @@ precisa ser anterior à versão 2. Rodar a partir desta pasta.
 
 | Arquivo | Função |
 |---|---|
-| `preparar_dados.py` | Junta os arquivos do TCC (`../dados/privado/`) em `../dados/dados_experimento.csv`, sem texto, autor, canal nem horário, e com as notas agrupadas em intervalos de 0,01 |
+| `preparar_dados.py` | Junta os arquivos do TCC (`../dados/privado/`, ou a pasta em `DADOS_PRIVADOS`) em `../dados/dados_experimento.csv`, sem texto, autor, canal nem horário, e com as notas agrupadas em intervalos de 0,01 |
 | `ambiente.py` | Estado, ações, esquemas de recompensa, fila e revisor simulado; simulação do fluxo de teste e medidas |
 | `agentes.py` | Q-learning, SARSA, três bandidos contextuais (ε-guloso com γ = 0, UCB, sem fila) e regras de comparação (limite, retenção, lista, aleatória, publicar tudo) |
 | `experimento.py` | Roda as 110 configurações × 30 sementes em paralelo |

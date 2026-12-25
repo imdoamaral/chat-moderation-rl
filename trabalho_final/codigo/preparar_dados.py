@@ -1,6 +1,7 @@
 """Monta a tabela usada no experimento de aprendizado por reforço.
 
-Junta, por idx_amostra, os arquivos do TCC (pasta trabalho_final/dados/privado, não versionada):
+Junta, por idx_amostra, os arquivos do TCC (não versionados; pasta trabalho_final/dados/privado ou a
+indicada na variável de ambiente DADOS_PRIVADOS):
 - rótulo definitivo (israel_definitivo.csv);
 - tipo de toxicidade revisado à mão (revisao_mecanismo.csv): explícito, codificado ou misto;
 - notas dos três detectores (Detoxify, BERTweet.BR/ToLD-BR, BERTimbau/HateBR);
@@ -12,13 +13,15 @@ agrupadas em intervalos de 0,01 (função agrupar), para dificultar a identifica
 Uso: python trabalho_final/codigo/preparar_dados.py   (a partir da raiz do projeto)
 """
 from pathlib import Path
+import os
 import re
 
 import numpy as np
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[2]
-PRIVADO = RAIZ / "trabalho_final" / "dados" / "privado"
+# Os dados do TCC ficam fora do repositório: DADOS_PRIVADOS aponta para a pasta deles.
+PRIVADO = Path(os.environ.get("DADOS_PRIVADOS", RAIZ / "trabalho_final" / "dados" / "privado"))
 SAIDA = RAIZ / "trabalho_final" / "dados" / "dados_experimento.csv"
 
 # Formas escritas: copiado do script gerar_revisao_mecanismo.py do TCC
