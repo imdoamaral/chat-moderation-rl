@@ -5,7 +5,7 @@
 
 **English** | [Português](README.pt-BR.md)
 
-Final project for the Reinforcement Learning course (PPGCC/UFOP): chat moderation with Q-learning and SARSA.
+Chat moderation with Q-learning and SARSA. Final project for the Reinforcement Learning course, master's program in Computer Science (PPGCC/UFOP, Brazil).
 
 ## Paper and slides
 
